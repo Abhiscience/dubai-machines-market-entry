@@ -1,0 +1,106 @@
+p135031224|Jarir|1799|Samsung|Samsung The Freestyle Portable Projector
+p135031224|Amazon SA|1797|Samsung|Samsung The Freestyle Portable Projector
+p150183760|Jarir|4999|BenQ|BenQ TK705i 4K HDR Home Entertainment Projector
+p42571630|Jarir|1249|BenQ|BenQ MX560 Home Theater Projector  DLP Display
+p58665291|Jarir|3999|BenQ|BenQ TK700 Gaming Projector  DLP Display  3200 A
+p143149861|Jarir|4799|BenQ|BenQ GP520 Home Theater Projector  LED Display
+p144453897|Jarir|799|AAO|AAO YG491 Portable Projector  LED Display  500 A
+p145646550|Jarir|1899|Wanbo|Wanbo Mozart 1 Pro Home Theater Projector  LCD D
+p147527324|Jarir|8999|BenQ|BenQ TK710STI Gaming Projector  Laser Illuminati
+p154749682|Jarir|1999|BenQ|BenQ GV32 Portable Projector  LED Display  500 A
+p155168773|Jarir|5999|Samsung|Samsung The Premiere 5 Home Theater Projector  L
+p42571631|Jarir|2099|BenQ|BenQ MH560 Home Theater Projector  DLP Display
+p90866208|Jarir|11999|Epson|Epson EH-LS800W Home Theater Projector  Laser Il
+p143149860|Jarir|23499|BenQ|BenQ W5800 Home Theater Projector  Laser Illumin
+p143149862|Jarir|9999|BenQ|BenQ LU930 Business Projector  Laser Illuminatio
+p143149863|Jarir|13999|BenQ|BenQ LK935 Business Projector  Laser Illuminatio
+p143149876|Jarir|319|Acer|Acer AOPEN QH12a Portable Projector  LED Display
+p143149877|Jarir|3299|Epson|Epson EF-22B Portable Projector  LCD Display  10
+p143149878|Jarir|3299|Epson|Epson EF-22N Portable Projector  LCD Display  10
+p143149879|Jarir|2749|Epson|Epson EF-21R Portable Projector  LCD Display  10
+p143149880|Jarir|2749|Epson|Epson EF-21G Portable Projector  LCD Display  10
+p143149967|Jarir|4799|Epson|Epson EH-TW6250 Home Theater Projector  LCD Disp
+p144453896|Jarir|499|AAO|AAO YG371 Portable Projector  LED Display  200 A
+p144453898|Jarir|649|AAO|AAO YG381 Portable Projector  LED Display  300 A
+p145230239|Jarir|999|ViewSonic|ViewSonic M1X Portable Projector  LED Display  3
+p145646551|Jarir|849|Wanbo|Wanbo T2 Ultra Portable Projector  LCD Display
+p154185134|trendyol|1099|Xiaomi|Xiaomi Smart Projector L1 Pro Fhd 1080p - Black
+p154215460|trendyol|184|Denx|Generico Denx Smart Mini Projector
+p156314356|Jarir|1299|Anker|Anker Soundcore Nebula P1i Home Theater Projecto
+p156314357|Jarir|2699|Anker|Anker Soundcore Nebula P1 Home Theater Projector
+p156519081|trendyol|129.16|Denx|Denx Smart Mini Projector  Portable Built-in Wi-
+p157505136|trendyol|224.28|Denx|Primo Plus Denx Dx3652 Projector: Turn Your Room
+p158905198|trendyol|300|AOC|advisor Portable Mini Projector 4k Support Aoc F
+p159016825|Jarir|11199|BenQ|BenQ LU935 Business Projector  Laser Illuminatio
+p159016826|Jarir|2499|BenQ|BenQ TH575I Home Theater Projector  DLP Display
+p159574268|trendyol|291.97|Magcubic|Choice Eu Plug Hy310 White Magcubic Hy310 Projec
+p159765193|Jarir|17499|Anker|Anker Soundcore Nebula X1 Pro Home Theater Proje
+p160058566|trendyol|198.65|Magcubic|Choice4 Us Plug Hy300 Pro New-grey Magcubic 8k H
+p163975847|trendyol|417.57|Coolhawk|COOLHAWK Native 1080p Projector 4k Home Cinema -
+p166094224|trendyol|4588.1|Byintek|BYINTEK R20 Portable Dlp Projector  500 Ansi Sma
+p166225212|trendyol|4770.5|BenQ|BENQING Benq Th575i 4k Compatible Smart Fhd 1080
+p166671961|trendyol|1923.5|Byintek|BYINTEK P70 Smart Wi-fi Projector  8000mah Batte
+p166672844|trendyol|2113.1|Nebula|Nebula Soundcore P1i Smart Projector With Wifi A
+p166675361|trendyol|518.46|Salange|Salange P28b Mini Smart Projector Support 4k bui
+p166846617|trendyol|4391.09|Anker|Nebula Anker Capsule 3 Laser 1080p  Smart  Wi-fi
+p167006772|trendyol|425.2|AOC|AOCEAN Aoc Mini Projector With Wifi And Bluetoot
+p167276692|trendyol|4348.18|Nebula|Nebula Soundcore P1 Portable Projector With Deta
+p167341659|trendyol|1142.45|Promate|Promate 4k Wireless Lcd Projector With Android 1
+p167538430|trendyol|450.5|AOC|AOCEAN Aoc Smart Projector Native 1080p 4k Suppo
+p167977310|trendyol|5867.2|Byintek|BYINTEK R17 Projector  Smart 3d Android Wifi Por
+p168339585|trendyol|257.98|Magcubic|Magcubic Projector 4k Supported  Wifi 6 & Blueto
+p168449906|trendyol|409.98|Magcubic|Magcubic Mini Projector With Wifi6 & Bt 5.4 Buil
+p169118427|trendyol|13138.1|BenQ|BENQING Benq Tk710 4k Gaming Projector  3200 Ans
+p137937476|trendyol|133.94|Denx|DENX Smart Projector DX2591 Z3FCAF9EE4F19442BD23
+p137937476|Amazon SA|14094|Denx|DENX Smart Projector DX2591 Z3FCAF9EE4F19442BD23
+p167977301|trendyol|563.2|Coolhawk|COOLHAWK Projector Native 1080p 4k Hiso
+p167977301|Amazon SA|299|Coolhawk|COOLHAWK Projector Native 1080p 4k Hiso
+p82429488|Jarir|12999|Epson|EPSON EH-LS800B Super-ultra-short-throw projecto
+p82429488|Amazon SA|12999|Epson|EPSON EH-LS800B Super-ultra-short-throw projecto
+p143149875|Jarir|5999|BenQ|BenQ TK710 Home Theater Projector  Laser Illumin
+p143149875|Amazon SA|7258|BenQ|BenQ TK710 Home Theater Projector  Laser Illumin
+p149771266|trendyol|390.98|Salange|Salange Portable Mini Projector 4k Support Built
+p149771266|Amazon SA|170.99|Salange|Salange Portable Mini Projector 4k Support Built
+p150290854|Amazon SA|1399|BenQ|BenQ MX560C XGA Business Projector  DLP  4000 Lu
+p151924418|Amazon SA|254.99|Magcubic|Magcubic 2026 Upgraded Protable Projector 260ANS
+p151924418|Noon|784.97|Magcubic|Magcubic 2026 Upgraded Protable Projector 260ANS
+p159981433|trendyol|793.98|Magcubic|Magcubic Smart Projector with 4K Support  Portab
+p159981433|Amazon SA|429.99|Magcubic|Magcubic Smart Projector with 4K Support  Portab
+p160058336|trendyol|200.06|Magcubic|Choice7 Eu Plug Hy300 Pro New-grey Magcubic 8k +
+p160058336|Amazon SA|19999|Magcubic|Choice7 Eu Plug Hy300 Pro New-grey Magcubic 8k +
+p165316545|trendyol|661.78|Salange|Salange P60Pro Smart Mini Projector Native 1080P
+p165316545|Amazon SA|37049|Salange|Salange P60Pro Smart Mini Projector Native 1080P
+p165589883|trendyol|755.29|Salange|Salange N21 Mini Smart Projector  4K Supported A
+p165589883|Amazon SA|341.99|Salange|Salange N21 Mini Smart Projector  4K Supported A
+p165790315|trendyol|396.2|Byintek|BYINTEK Mango 1 Mini Projector with Android 14
+p165790315|Amazon SA|39900|Byintek|BYINTEK Mango 1 Mini Projector with Android 14
+p166676239|trendyol|424.36|Salange|Salange 2026 Upgraded Mini Smart Projector andro
+p166676239|Amazon SA|29999|Salange|Salange 2026 Upgraded Mini Smart Projector andro
+p168051539|trendyol|879.98|Salange|Salange P40 Smart 4k Projector native 1080p Hdr
+p168051539|Amazon SA|414.19|Salange|Salange P40 Smart 4k Projector native 1080p Hdr
+p168338350|trendyol|394.4|AOC|Aoc Mini Projector With Wifi And Bluetooth  Port
+p168338350|Amazon SA|17900|AOC|Aoc Mini Projector With Wifi And Bluetooth  Port
+p86959266|AliExpress|1347.74|Byintek|BYINTEK BOOK 1 P70X Portable Built-in Battery 4K
+p31387485|Amazon SA|1192.04|Kodak|KODAK Luma 150 Ultra Mini Pocket Pico Projector
+p64928590|Amazon SA|1799|Acer|Acer X1223HP - DLP projector - UHP - portable -
+p76183255|Amazon SA|1499|BenQ|BenQ MS560 DLP SVGA 4000AL Video Projector B08HY
+p91770922|Amazon SA|276.48|Epson|Generic Smart E - Replacement Projector Air Filt
+p99653535|Amazon SA|4931.59|Anker|Anker NEBULA Cosmos 4K SE Laser+LED Dolby Vision
+p110280867|Amazon SA|11999|Dangbei|CACACOL Dangbei S7 Ultra Max 4K Projector Triple
+p147609376|Amazon SA|2599|Byintek|BYINTEK U90 Portable DLP Projector 1080P Full HD
+p148393240|Amazon SA|2099|Byintek|BYINTEK U80 Max Smart Portable Projector  Native
+p149770354|Amazon SA|8999|Epson|Epson EH-LS300W 3LCD  Full HD 1080p  3600 Lumens
+p153157827|Amazon SA|66900|Aurzen|Aurzen EAZZE D1 Smart Projector with WiFi and Bl
+p159062353|Amazon SA|10066.23|XGIMI|XGIMI HORIZON 20 Pro 4K RGB Triple Laser Home Pr
+p159557285|Amazon SA|234|Epson|RUOYINKE Replacement ELPAF39 V13H134A39 Air Filt
+p159559623|Amazon SA|1967.8|Nebula|NEBULA Capsule Smart Mini Pico Projector and Neb
+p159985643|Amazon SA|134.8|Kodak|KODAK 1.8X Magnifying LED Slide Viewer Compact P
+p163712961|Amazon SA|832.15|HP|LYNCAST HP Projector with Apps  FHD 4K Supported
+p163798132|Amazon SA|17054|Salange|Salange HY320 Mini Home Smart Mini Projector Bui
+p167727266|Amazon SA|1228.04|Wanbo|Wanbo Cube 2S Smart Projector  VIDAA OS  Native
+p168322724|Amazon SA|214.35|Epson|Litance Projector Air Filter ELPAF39 V13H134A39
+p42855109|Amazon SA|861.44|Kodak|Kodak Ultra Mini Portable Projector - HD 1080p S
+p44916060|Amazon SA|2302.92|BenQ|BenQ GV30 Smart Mini Projector with WiFi 300 ANS
+p49866910|Amazon SA|5273.64|ViewSonic|ViewSonic True 4K UHD 3200 Lumens 240Hz 4.2ms Ho
+p58019900|Amazon SA|249900|Byintek|BYINTEK R17 Projector  Smart 3D Android WiFi Por
+p58165921|Amazon SA|246000|Kodak|KODAK Luma 450 Portable Smart HDK Projector - Su

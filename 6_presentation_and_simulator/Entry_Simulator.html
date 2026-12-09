@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Dubai Machines Entry Simulator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a decision pipeline. Left rail = the 8 steps from data to verdict; right = the working bench; a live verdict strip on top follows every change. */
+:root{
+  --navy:#0B1F33; --teal:#00838A; --orange:#D9480F;
+  --bg:#F4F7F9; --panel:#FFFFFF; --panel2:#EAF1F4; --fg:#0B1F33; --muted:#4F6476; --line:#D3DEE5;
+  --accent:#00838A; --accent-soft:rgba(0,131,138,.12); --hot:#D9480F; --hot-soft:rgba(217,72,15,.12);
+  --good:#1E8E3E; --bad:#C62828; --warn:#B26A00; --bar:#9DB0BE;
+  --sau:#00838A; --qat:#7A3B8F; --ken:#B26A00; --tza:#5B6B7A;
+  --display:"Montserrat","Arial Black",Arial,sans-serif; --body:"Inter","Segoe UI",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#08151F; --panel:#0E2232; --panel2:#132C40; --fg:#E7EEF3; --muted:#9DB1C1; --line:#24405A;
+  --accent:#2CC0C8; --accent-soft:rgba(44,192,200,.15); --hot:#FF7A45; --hot-soft:rgba(255,122,69,.15);
+  --good:#4CC777; --bad:#FF6B6B; --warn:#F2B34B; --bar:#4E6A82;
+  --sau:#2CC0C8; --qat:#C38BD6; --ken:#F2B34B; --tza:#9DB1C1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08151F; --panel:#0E2232; --panel2:#132C40; --fg:#E7EEF3; --muted:#9DB1C1; --line:#24405A;
+  --accent:#2CC0C8; --accent-soft:rgba(44,192,200,.15); --hot:#FF7A45; --hot-soft:rgba(255,122,69,.15);
+  --good:#4CC777; --bad:#FF6B6B; --warn:#F2B34B; --bar:#4E6A82;
+  --sau:#2CC0C8; --qat:#C38BD6; --ken:#F2B34B; --tza:#9DB1C1; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 48px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(22px,3vw,30px);font-weight:800}
+h2{font-size:clamp(20px,2.4vw,26px);font-weight:800}
+h3{font-size:16px;font-weight:700}
+p{margin:0;max-width:68ch}
+.muted{color:var(--muted)}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.brand{display:flex;flex-direction:column;gap:4px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.verdict{margin-top:14px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 22px}
+.verdict .k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9FC3CF}
+.verdict .v{font-family:var(--display);font-weight:700;font-size:17px;line-height:1.25}
+.verdict .v small{font-family:var(--body);font-weight:500;font-size:12px;color:#C9DCE3;display:block}
+.grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;margin-top:20px}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+nav.rail{display:flex;flex-direction:column;gap:6px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);align-self:start}
+@media (max-width:860px){nav.rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:4px}}
+nav.rail a{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:10px;color:var(--fg);text-decoration:none;border:1px solid transparent;white-space:nowrap}
+nav.rail a .n{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--panel2);color:var(--muted);flex:none}
+nav.rail a.on{background:var(--panel);border-color:var(--line)}
+nav.rail a.on .n{background:var(--accent);color:#fff}
+nav.rail a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.rail-sub{font-size:12px;color:var(--muted);padding:8px 12px}
+section.step{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}
+.row{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--panel2);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .b{font-family:var(--display);font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px;border-radius:99px;vertical-align:middle}
+.pill.v{background:var(--accent-soft);color:var(--accent)}
+.pill.a{background:var(--hot-soft);color:var(--hot)}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+label.c{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+select,input[type=number]{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+input[type=range]{accent-color:var(--accent);width:100%}
+.sl{display:grid;grid-template-columns:minmax(120px,1.3fr) minmax(90px,2fr) 54px;gap:10px;align-items:center;font-size:14px}
+.sl output{font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+td.r,th.r{text-align:right}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--panel2)}
+.chip.AX,.chip.AY{background:var(--hot-soft);color:var(--hot)}
+.chip.AZ,.chip.BZ,.chip.CZ{background:var(--accent-soft);color:var(--accent)}
+.up{color:var(--good)} .dn{color:var(--bad)}
+svg text{font-family:var(--body)}
+.tog{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.tog:last-child{border-bottom:0}
+.tog input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.tog b{display:block}
+.tog span{font-size:13px;color:var(--muted)}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,40px);line-height:1.1}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow a{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:var(--panel2);color:var(--fg);text-decoration:none;min-width:120px;flex:1}
+.flow a b{font-family:var(--display);font-size:13px}
+.flow a span{font-size:12px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+ul.tight{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.stepnav{display:flex;justify-content:space-between;gap:10px}
+.warnbox{background:var(--hot-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.okbox{background:var(--accent-soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.plain{background:var(--panel);border:2px solid var(--accent);border-radius:14px;padding:16px 18px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.plain h4{margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.plain p{font-size:15px}
+.plain .ans p{font-size:16px;font-weight:600}
+.modes{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;align-self:center}
+.modes button{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border:0;background:var(--panel);color:var(--muted);cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--accent);color:#fff}
+.simple .note{display:none}
+details.more{margin-top:6px}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:6px 0}
+.story{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.story div{background:var(--panel2);border-radius:12px;padding:14px}
+.story b{display:block;font-family:var(--display);font-size:15px;margin-bottom:4px}
+dl.gl{display:grid;grid-template-columns:minmax(110px,max-content) 1fr;gap:8px 16px;margin:0}
+dl.gl dt{font-weight:700} dl.gl dd{margin:0;color:var(--muted)}
+@media (max-width:560px){dl.gl{grid-template-columns:1fr}dl.gl dd{margin-bottom:6px}}
+@media (min-width:861px){nav.rail a{white-space:normal}}
+.hm{display:grid;grid-template-columns:34px repeat(5,minmax(0,1fr));gap:4px;font-size:12px}
+.hm .ax{display:grid;place-items:center;color:var(--muted);font-weight:600}
+.hm .cell{min-height:58px;border-radius:8px;padding:4px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start}
+.hm .cell b{display:inline-block;background:var(--panel);color:var(--fg);border-radius:6px;padding:1px 6px;font-size:12px;box-shadow:0 0 0 1px var(--line)}
+.b-Low{background:rgba(30,142,62,.18)} .b-Medium{background:rgba(178,106,0,.20)} .b-High{background:rgba(217,72,15,.28)} .b-Critical{background:rgba(198,40,40,.42)}
+.band{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:6px;color:var(--fg)}
+.rk{display:grid;gap:10px}
+.rk .it{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:start;background:var(--panel2);border-radius:12px;padding:12px}
+.rk .sc{font-family:var(--display);font-weight:800;font-size:24px;text-align:center;border-radius:10px;padding:6px 0}
+.rk .sc small{display:block;font-family:var(--body);font-size:11px;font-weight:600}
+td select{padding:3px 6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Alpha Advisory · Dubai Machines · Weeks 8–11</span>
+      <h1>Market entry simulator: from data to decision</h1>
+      <p class="muted">Every step uses Saudi Arabia, Qatar, Kenya and Tanzania import records, 2019–2024 (UN Comtrade), plus checked public sources. Change any setting and the verdict updates.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Level of detail"><button id="m_simple" type="button">Simple view</button><button id="m_full" type="button">Full detail</button></div>
+  </header>
+  <div class="verdict" id="verdict" aria-live="polite"></div>
+
+  <div class="grid">
+    <nav class="rail" id="rail" aria-label="Simulation steps"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script id="data" type="application/json">{"lines":[{"m":"QAT","hs":"847982","p":"Industrial shredders","size":9.146,"cagr":0.0671,"hhi":0.1,"top1":"Italy","top1s":0.185,"newc":0.312,"bud":0.429,"mid":0.453,"pre":0.118,"s":[0.545,0.9854,0.9716,0.4312,0.5136],"years":[2019,2020,2021,2022,2023,2024],"tot":[9.04,6.83,8.34,10.97,7.18,12.51],"comp":[{"n":"Italy","share":0.1854,"cls":"AY","uv":20.8,"pos":"Cheaper","trend":-0.685,"y":[3.09,0.91,0.6,4.32,0.6,0.66]},{"n":"China","share":0.1397,"cls":"AY","uv":7.4,"pos":"Cheaper","trend":1.304,"y":[0.98,0.73,0.62,1.38,0.34,3.6]},{"n":"Germany","share":0.1378,"cls":"AY","uv":15.7,"pos":"Cheaper","trend":-0.131,"y":[0.89,1.32,2.65,0.78,0.28,1.64]},{"n":"USA","share":0.0977,"cls":"AY","uv":50.8,"pos":"Pricier","trend":-0.028,"y":[0.83,0.39,2.25,0.7,0.81,0.38]},{"n":"France","share":0.085,"cls":"AZ","uv":29.6,"pos":"At market","trend":7.135,"y":[0.4,0.06,0.17,0.38,0.2,3.46]}]},{"m":"SAU","hs":"852862","p":"Projectors","size":30.4,"cagr":0.5067,"hhi":0.27,"top1":"Philippines","top1s":0.388,"newc":0.22,"bud":0.259,"mid":0.577,"pre":0.164,"s":[1.0,0.6867,0.6544,0.2394,0.7076],"years":[2021,2022,2023,2024],"tot":[10.43,27.73,47.79,35.66],"comp":[{"n":"Philippines","share":0.3877,"cls":"AY","uv":104.6,"pos":"Cheaper","trend":6.506,"y":[1.6,3.95,23.82,17.79]},{"n":"China","share":0.3195,"cls":"AX","uv":76.5,"pos":"Cheaper","trend":0.264,"y":[5.78,11.38,11.92,9.77]},{"n":"Belgium","share":0.1185,"cls":"AY","uv":398.2,"pos":"Pricier","trend":-0.211,"y":[1.55,6.51,4.03,2.33]},{"n":"USA","share":0.0291,"cls":"BX","uv":391.5,"pos":"Pricier","trend":0.97,"y":[0.75,0.45,1.1,1.26]},{"n":"Italy","share":0.0262,"cls":"BZ","uv":155.4,"pos":"At market","trend":19.699,"y":[0.0,0.15,2.72,0.32]}]},{"m":"SAU","hs":"847982","p":"Industrial shredders","size":56.432,"cagr":0.016,"hhi":0.092,"top1":"China","top1s":0.167,"newc":0.164,"bud":0.45,"mid":0.421,"pre":0.129,"s":[0.4452,1.0,1.0,0.1242,0.4896],"years":[2019,2020,2021,2022,2023,2024],"tot":[62.9,57.47,48.7,41.57,59.86,68.1],"comp":[{"n":"China","share":0.1673,"cls":"AX","uv":8.5,"pos":"Cheaper","trend":1.206,"y":[4.95,6.49,11.53,8.45,9.92,15.31]},{"n":"USA","share":0.1465,"cls":"AY","uv":19.6,"pos":"Cheaper","trend":-0.504,"y":[23.78,4.21,4.83,2.93,6.18,7.69]},{"n":"Germany","share":0.133,"cls":"AX","uv":27.4,"pos":"At market","trend":0.646,"y":[9.23,3.11,4.76,7.63,12.68,7.63]},{"n":"Italy","share":0.1181,"cls":"AX","uv":16.9,"pos":"Cheaper","trend":-0.259,"y":[6.28,9.66,7.13,5.13,5.14,6.67]},{"n":"Finland","share":0.0439,"cls":"AZ","uv":58.2,"pos":"Pricier","trend":-0.977,"y":[0.17,10.65,3.47,0.33,0.08,0.17]}]},{"m":"KEN","hs":"852862","p":"Projectors","size":0.277,"cagr":-0.0643,"hhi":0.311,"top1":"Philippines","top1s":0.487,"newc":0.588,"bud":0.321,"mid":0.642,"pre":0.037,"s":[0.2883,0.6142,0.498,1.0,0.6371],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.32,0.31,0.34,0.21,0.27,0.23],"comp":[{"n":"Philippines","share":0.4875,"cls":"AX","uv":102.8,"pos":"At market","trend":-0.667,"y":[0.18,0.19,0.16,0.16,0.1,0.02]},{"n":"China","share":0.2485,"cls":"AY","uv":40.0,"pos":"Cheaper","trend":1.119,"y":[0.07,0.04,0.05,0.02,0.13,0.11]},{"n":"USA","share":0.0805,"cls":"AY","uv":58.3,"pos":"Cheaper","trend":-0.766,"y":[0.03,0.06,0.01,0.01,0.01,0.01]},{"n":"South Africa","share":0.0526,"cls":"BZ","uv":81.5,"pos":"At market","trend":null,"y":[0.0,0.0,0.09,0.0,0.0,0.0]},{"n":"Japan","share":0.027,"cls":"BZ","uv":136.5,"pos":"Pricier","trend":-0.341,"y":[0.03,0.0,0.0,0.0,0.0,0.02]}]},{"m":"KEN","hs":"847290","p":"Office machines","size":7.722,"cagr":-0.1768,"hhi":0.158,"top1":"China","top1s":0.222,"newc":0.325,"bud":0.326,"mid":0.301,"pre":0.373,"s":[0.0685,0.8835,0.9142,0.457,0.6316],"years":[2019,2020,2021,2022,2023,2024],"tot":[19.11,5.14,4.86,4.1,5.9,7.23],"comp":[{"n":"China","share":0.222,"cls":"AX","uv":11.6,"pos":"Cheaper","trend":-0.24,"y":[2.89,1.51,1.45,1.1,1.78,1.56]},{"n":"Hungary","share":0.2206,"cls":"AZ","uv":65.7,"pos":"Pricier","trend":-1.0,"y":[9.89,0.33,0.0,0.0,0.0,0.0]},{"n":"India","share":0.1617,"cls":"AY","uv":12.5,"pos":"Cheaper","trend":2.367,"y":[0.69,0.52,1.21,1.01,1.6,2.47]},{"n":"South Korea","share":0.1273,"cls":"AX","uv":123.8,"pos":"Pricier","trend":2.574,"y":[0.41,0.42,0.83,1.23,1.27,1.72]},{"n":"Germany","share":0.1148,"cls":"AZ","uv":20.5,"pos":"At market","trend":-0.909,"y":[3.6,0.82,0.4,0.1,0.07,0.33]}]},{"m":"QAT","hs":"852862","p":"Projectors","size":7.48,"cagr":0.0794,"hhi":0.364,"top1":"China","top1s":0.558,"newc":0.312,"bud":0.003,"mid":0.601,"pre":0.395,"s":[0.5689,0.5213,0.387,0.4312,1.0],"years":[2020,2021,2022,2023,2024],"tot":[3.79,10.02,10.86,7.59,5.14],"comp":[{"n":"China","share":0.5583,"cls":"AX","uv":141.6,"pos":"Cheaper","trend":0.397,"y":[2.53,3.21,7.13,5.63,2.38]},{"n":"Philippines","share":0.1654,"cls":"AY","uv":112.2,"pos":"Cheaper","trend":-0.275,"y":[0.07,2.45,1.82,0.65,1.18]},{"n":"Japan","share":0.1472,"cls":"AZ","uv":161.1,"pos":"Cheaper","trend":-0.889,"y":[0.65,3.86,0.5,0.16,0.34]},{"n":"USA","share":0.0423,"cls":"BY","uv":400.2,"pos":"Pricier","trend":36.772,"y":[0.0,0.03,0.44,0.54,0.57]},{"n":"Belgium","share":0.0257,"cls":"BX","uv":519.0,"pos":"Pricier","trend":1.562,"y":[0.17,0.04,0.22,0.25,0.29]}]},{"m":"TZA","hs":"852862","p":"Projectors","size":0.177,"cagr":-0.0047,"hhi":0.178,"top1":"China","top1s":0.279,"newc":0.429,"bud":0.763,"mid":0.14,"pre":0.097,"s":[0.4048,0.849,0.8252,0.6707,0.1324],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.14,0.23,0.09,0.26,0.21,0.14],"comp":[{"n":"China","share":0.2788,"cls":"AX","uv":8.0,"pos":"Cheaper","trend":-0.131,"y":[0.04,0.07,0.04,0.05,0.08,0.02]},{"n":"Philippines","share":0.2365,"cls":"AY","uv":12.9,"pos":"At market","trend":1.322,"y":[0.02,0.03,0.03,0.07,0.01,0.09]},{"n":"USA","share":0.147,"cls":"AZ","uv":81.6,"pos":"Pricier","trend":-0.895,"y":[0.03,0.1,0.0,0.0,0.01,0.0]},{"n":"Turkey","share":0.1175,"cls":"AZ","uv":8.5,"pos":"Cheaper","trend":-1.0,"y":[0.0,0.0,0.0,0.12,0.0,0.0]},{"n":"Netherlands","share":0.0645,"cls":"AZ","uv":14.2,"pos":"At market","trend":239.576,"y":[0.0,0.0,0.0,0.0,0.07,0.0]}]},{"m":"QAT","hs":"901060","p":"Projector screens","size":0.946,"cagr":0.1249,"hhi":0.302,"top1":"USA","top1s":0.429,"newc":0.25,"bud":0.329,"mid":0.14,"pre":0.531,"s":[0.6579,0.6296,0.5895,0.3023,0.6281],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.78,0.71,0.6,1.87,0.3,1.41],"comp":[{"n":"USA","share":0.4291,"cls":"AY","uv":40.5,"pos":"At market","trend":-0.181,"y":[0.42,0.56,0.19,0.46,0.06,0.74]},{"n":"China","share":0.3236,"cls":"AY","uv":15.0,"pos":"Cheaper","trend":1.431,"y":[0.16,0.13,0.2,0.63,0.14,0.57]},{"n":"Hungary","share":0.1043,"cls":"AZ","uv":73.2,"pos":"Pricier","trend":null,"y":[0.0,0.0,0.0,0.59,0.0,0.0]},{"n":"Germany","share":0.032,"cls":"BZ","uv":40.8,"pos":"At market","trend":null,"y":[0.0,0.0,0.12,0.06,0.0,0.0]},{"n":"India","share":0.0205,"cls":"BZ","uv":33.9,"pos":"At market","trend":-0.4,"y":[0.07,0.0,0.0,0.0,0.02,0.02]}]},{"m":"QAT","hs":"852859","p":"Displays & signage","size":21.069,"cagr":0.0084,"hhi":0.304,"top1":"China","top1s":0.453,"newc":0.227,"bud":0.108,"mid":0.492,"pre":0.399,"s":[0.4303,0.6264,0.5514,0.2554,0.8802],"years":[2019,2020,2021,2022,2023,2024],"tot":[15.36,31.38,29.37,20.11,14.17,16.02],"comp":[{"n":"China","share":0.4534,"cls":"AX","uv":26.3,"pos":"Cheaper","trend":0.42,"y":[9.02,5.25,6.78,15.99,11.33,8.94]},{"n":"Japan","share":0.2834,"cls":"AZ","uv":288.8,"pos":"Pricier","trend":-0.994,"y":[0.18,16.29,19.11,0.14,0.02,0.08]},{"n":"Vietnam","share":0.1223,"cls":"AX","uv":42.1,"pos":"Cheaper","trend":-0.62,"y":[3.04,4.63,2.32,2.55,0.99,1.92]},{"n":"USA","share":0.0468,"cls":"BY","uv":118.7,"pos":"At market","trend":0.188,"y":[1.04,1.56,0.11,0.12,0.51,2.58]},{"n":"South Korea","share":0.021,"cls":"BY","uv":56.4,"pos":"Cheaper","trend":-0.811,"y":[1.08,0.97,0.17,0.05,0.05,0.34]}]},{"m":"QAT","hs":"847290","p":"Office machines","size":7.417,"cagr":-0.1868,"hhi":0.292,"top1":"India","top1s":0.476,"newc":0.333,"bud":0.187,"mid":0.577,"pre":0.237,"s":[0.049,0.6474,0.5162,0.4742,0.7904],"years":[2019,2020,2021,2022,2023,2024],"tot":[14.34,2.65,6.68,6.22,9.51,5.1],"comp":[{"n":"India","share":0.4759,"cls":"AY","uv":34.1,"pos":"Cheaper","trend":0.03,"y":[7.44,0.98,1.87,2.24,6.34,2.33]},{"n":"Hungary","share":0.2044,"cls":"AY","uv":74.7,"pos":"At market","trend":-0.774,"y":[3.73,0.22,2.85,1.4,0.89,0.0]},{"n":"Germany","share":0.1244,"cls":"AX","uv":30.8,"pos":"Cheaper","trend":0.225,"y":[1.28,0.66,0.92,0.28,1.01,1.38]},{"n":"South Korea","share":0.066,"cls":"BX","uv":72.8,"pos":"At market","trend":0.034,"y":[0.77,0.24,0.48,0.4,0.47,0.57]},{"n":"China","share":0.0592,"cls":"BX","uv":12.1,"pos":"Cheaper","trend":0.37,"y":[0.52,0.16,0.48,0.54,0.44,0.49]}]},{"m":"KEN","hs":"852859","p":"Displays & signage","size":3.772,"cagr":-0.2119,"hhi":0.306,"top1":"China","top1s":0.483,"newc":0.314,"bud":0.285,"mid":0.578,"pre":0.137,"s":[0.0,0.6233,0.5048,0.4338,0.6781],"years":[2019,2020,2021,2022,2023,2024],"tot":[7.9,3.99,2.92,3.47,1.95,2.4],"comp":[{"n":"China","share":0.4831,"cls":"AX","uv":18.5,"pos":"Cheaper","trend":-0.616,"y":[1.41,2.94,2.3,2.61,0.85,0.82]},{"n":"MUS","share":0.2489,"cls":"AZ","uv":37.1,"pos":"Cheaper","trend":-1.0,"y":[5.63,0.0,0.0,0.0,0.0,0.0]},{"n":"Japan","share":0.0871,"cls":"AZ","uv":1025.7,"pos":"Pricier","trend":3.196,"y":[0.23,0.13,0.04,0.08,0.44,1.05]},{"n":"UAE","share":0.0343,"cls":"BY","uv":14.5,"pos":"Cheaper","trend":-0.445,"y":[0.02,0.16,0.16,0.32,0.05,0.06]},{"n":"USA","share":0.0303,"cls":"BY","uv":63.9,"pos":"Pricier","trend":-0.598,"y":[0.12,0.23,0.05,0.14,0.11,0.03]}]},{"m":"SAU","hs":"847290","p":"Office machines","size":74.133,"cagr":-0.1852,"hhi":0.229,"top1":"India","top1s":0.413,"newc":0.103,"bud":0.196,"mid":0.623,"pre":0.181,"s":[0.0522,0.7595,0.6147,0.0,0.7794],"years":[2019,2020,2021,2022,2023,2024],"tot":[102.03,89.37,52.19,89.41,75.15,36.65],"comp":[{"n":"India","share":0.4131,"cls":"AX","uv":55.9,"pos":"At market","trend":0.1,"y":[19.1,36.91,20.95,45.16,51.28,10.33]},{"n":"China","share":0.144,"cls":"AX","uv":11.8,"pos":"Cheaper","trend":-0.257,"y":[14.62,5.35,10.82,18.45,8.29,6.54]},{"n":"Germany","share":0.1346,"cls":"AY","uv":25.5,"pos":"Cheaper","trend":-0.181,"y":[3.31,18.27,5.96,14.64,6.16,11.52]},{"n":"Belgium","share":0.09,"cls":"AZ","uv":126.1,"pos":"Pricier","trend":-1.0,"y":[26.51,11.22,2.25,0.03,0.0,0.0]},{"n":"Hungary","share":0.0851,"cls":"AY","uv":95.9,"pos":"Pricier","trend":-0.951,"y":[18.15,8.65,7.13,2.62,0.31,1.01]}]},{"m":"TZA","hs":"901060","p":"Projector screens","size":0.038,"cagr":0.0973,"hhi":0.423,"top1":"China","top1s":0.633,"newc":0.529,"bud":0.869,"mid":0.039,"pre":0.093,"s":[0.6039,0.4164,0.2703,0.8787,0.0112],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.04,0.04,0.02,0.06,0.02,0.06],"comp":[{"n":"China","share":0.6327,"cls":"AY","uv":1.9,"pos":"Cheaper","trend":-0.103,"y":[0.02,0.03,0.02,0.03,0.0,0.04]},{"n":"Hong Kong","share":0.0999,"cls":"AZ","uv":1.9,"pos":"Cheaper","trend":null,"y":[0.0,0.0,0.0,0.02,0.0,0.0]},{"n":"UAE","share":0.0685,"cls":"AY","uv":1.2,"pos":"Cheaper","trend":0.864,"y":[0.0,0.0,0.0,0.0,0.01,0.0]},{"n":"UK","share":0.0625,"cls":"BZ","uv":6.4,"pos":"Pricier","trend":0.87,"y":[0.0,0.0,0.0,0.0,0.0,0.01]},{"n":"India","share":0.0557,"cls":"BZ","uv":28.2,"pos":"Pricier","trend":1.431,"y":[0.0,0.0,0.0,0.0,0.01,0.0]}]},{"m":"TZA","hs":"852859","p":"Displays & signage","size":1.103,"cagr":0.165,"hhi":0.311,"top1":"China","top1s":0.545,"newc":0.196,"bud":0.799,"mid":0.11,"pre":0.09,"s":[0.7362,0.6146,0.407,0.1911,0.0903],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.71,0.95,1.06,1.16,1.21,1.52],"comp":[{"n":"China","share":0.5455,"cls":"AX","uv":5.5,"pos":"Cheaper","trend":0.552,"y":[0.43,0.54,0.41,0.73,0.65,0.85]},{"n":"USA","share":0.0655,"cls":"AY","uv":13.5,"pos":"At market","trend":0.606,"y":[0.08,0.02,0.14,0.04,0.02,0.14]},{"n":"Hong Kong","share":0.0447,"cls":"AZ","uv":21.0,"pos":"Pricier","trend":8.863,"y":[0.01,0.01,0.13,0.0,0.01,0.14]},{"n":"South Africa","share":0.0437,"cls":"AY","uv":19.5,"pos":"Pricier","trend":-0.756,"y":[0.05,0.08,0.07,0.07,0.01,0.02]},{"n":"Turkey","share":0.0396,"cls":"AZ","uv":26.1,"pos":"Pricier","trend":6.322,"y":[0.0,0.03,0.01,0.0,0.2,0.02]}]},{"m":"SAU","hs":"901060","p":"Projector screens","size":12.996,"cagr":0.2281,"hhi":0.52,"top1":"China","top1s":0.715,"newc":0.292,"bud":0.539,"mid":0.308,"pre":0.154,"s":[0.8596,0.2454,0.1413,0.3882,0.3883],"years":[2019,2020,2021,2022,2023,2024],"tot":[9.13,8.1,7.11,15.09,13.03,25.52],"comp":[{"n":"China","share":0.7149,"cls":"AY","uv":12.3,"pos":"Cheaper","trend":3.018,"y":[4.93,3.13,4.53,10.74,9.64,22.77]},{"n":"USA","share":0.0819,"cls":"AX","uv":30.8,"pos":"Pricier","trend":-0.32,"y":[1.11,1.25,0.82,1.6,1.01,0.6]},{"n":"Japan","share":0.0218,"cls":"AY","uv":56.3,"pos":"Pricier","trend":-0.126,"y":[0.13,0.3,0.15,0.73,0.33,0.05]},{"n":"Germany","share":0.0195,"cls":"BX","uv":32.1,"pos":"Pricier","trend":-0.294,"y":[0.14,0.46,0.28,0.21,0.33,0.1]},{"n":"Italy","share":0.0174,"cls":"BX","uv":24.5,"pos":"At market","trend":0.623,"y":[0.2,0.21,0.11,0.15,0.25,0.42]}]},{"m":"KEN","hs":"847982","p":"Industrial shredders","size":5.729,"cagr":-0.0111,"hhi":0.359,"top1":"China","top1s":0.578,"newc":0.27,"bud":0.706,"mid":0.25,"pre":0.044,"s":[0.3923,0.5306,0.3567,0.3441,0.1975],"years":[2019,2020,2021,2022,2023,2024],"tot":[5.55,3.96,6.82,5.23,7.57,5.25],"comp":[{"n":"China","share":0.5776,"cls":"AX","uv":4.5,"pos":"Cheaper","trend":0.497,"y":[2.9,2.33,4.11,2.69,5.06,2.77]},{"n":"India","share":0.1271,"cls":"AX","uv":10.9,"pos":"Cheaper","trend":1.517,"y":[0.36,0.32,0.88,1.1,1.16,0.56]},{"n":"Germany","share":0.0648,"cls":"AZ","uv":32.6,"pos":"At market","trend":0.732,"y":[0.36,0.42,0.06,0.03,0.14,1.22]},{"n":"France","share":0.0408,"cls":"AZ","uv":16.4,"pos":"Cheaper","trend":0.839,"y":[0.43,0.0,0.16,0.02,0.77,0.02]},{"n":"Italy","share":0.0304,"cls":"BY","uv":28.1,"pos":"At market","trend":0.666,"y":[0.03,0.07,0.43,0.35,0.01,0.16]}]},{"m":"SAU","hs":"852859","p":"Displays & signage","size":72.28,"cagr":-0.1641,"hhi":0.544,"top1":"China","top1s":0.729,"newc":0.185,"bud":0.281,"mid":0.576,"pre":0.143,"s":[0.0933,0.2046,0.1189,0.1686,0.6827],"years":[2019,2020,2021,2022,2023,2024],"tot":[74.17,158.25,88.34,43.31,39.35,30.26],"comp":[{"n":"China","share":0.7293,"cls":"AX","uv":26.1,"pos":"Cheaper","trend":-0.623,"y":[56.17,97.16,69.83,35.35,33.78,23.97]},{"n":"Vietnam","share":0.0794,"cls":"AY","uv":54.8,"pos":"Cheaper","trend":-0.951,"y":[8.58,15.37,9.03,0.26,0.33,0.85]},{"n":"Egypt","share":0.0613,"cls":"BZ","uv":24.1,"pos":"Cheaper","trend":-0.993,"y":[0.01,25.81,0.57,0.01,0.04,0.14]},{"n":"USA","share":0.031,"cls":"BX","uv":106.4,"pos":"At market","trend":-0.54,"y":[2.95,3.04,1.45,3.26,0.79,1.97]},{"n":"Japan","share":0.0123,"cls":"BY","uv":100.8,"pos":"At market","trend":-0.824,"y":[1.59,2.29,0.72,0.07,0.37,0.31]}]},{"m":"KEN","hs":"901060","p":"Projector screens","size":0.133,"cagr":-0.2094,"hhi":0.66,"top1":"China","top1s":0.805,"newc":0.5,"bud":0.878,"mid":0.069,"pre":0.053,"s":[0.0049,0.0,0.0,0.818,0.0],"years":[2019,2020,2021,2022,2023,2024],"tot":[0.25,0.21,0.11,0.09,0.05,0.08],"comp":[{"n":"China","share":0.8051,"cls":"AY","uv":4.0,"pos":"Cheaper","trend":-0.777,"y":[0.23,0.18,0.07,0.07,0.05,0.04]},{"n":"India","share":0.0986,"cls":"BX","uv":28.0,"pos":"Pricier","trend":-0.421,"y":[0.01,0.02,0.01,0.01,0.0,0.02]},{"n":"Switzerland","share":0.0279,"cls":"BZ","uv":5.8,"pos":"Cheaper","trend":null,"y":[0.0,0.0,0.02,0.0,0.0,0.0]},{"n":"USA","share":0.0229,"cls":"BZ","uv":11.3,"pos":"At market","trend":4.108,"y":[0.0,0.0,0.0,0.0,0.0,0.01]},{"n":"UK","share":0.0201,"cls":"CZ","uv":14.7,"pos":"At market","trend":-0.792,"y":[0.01,0.01,0.0,0.0,0.0,0.0]}]}],"models":[{"n":"Naive baseline (mean)","tr":3.046,"te":3.067,"cv":3.05,"cvs":0.121,"r2":-0.002,"mae":2.455,"gap":0.007},{"n":"Linear","tr":2.113,"te":2.092,"cv":2.144,"cvs":0.064,"r2":0.534,"mae":1.669,"gap":-0.01},{"n":"Ridge","tr":2.113,"te":2.091,"cv":2.144,"cvs":0.064,"r2":0.534,"mae":1.669,"gap":-0.01},{"n":"Lasso","tr":2.117,"te":2.087,"cv":2.147,"cvs":0.06,"r2":0.536,"mae":1.667,"gap":-0.014},{"n":"Decision Tree","tr":1.897,"te":1.99,"cv":2.124,"cvs":0.068,"r2":0.578,"mae":1.556,"gap":0.047},{"n":"Random Forest","tr":0.889,"te":1.691,"cv":1.784,"cvs":0.047,"r2":0.695,"mae":1.3,"gap":0.475},{"n":"Gradient Boosting","tr":1.677,"te":1.829,"cv":1.873,"cvs":0.021,"r2":0.643,"mae":1.421,"gap":0.083},{"n":"XGBoost","tr":1.222,"te":1.701,"cv":1.764,"cvs":0.02,"r2":0.692,"mae":1.314,"gap":0.281},{"n":"KNN","tr":1.872,"te":2.023,"cv":2.112,"cvs":0.077,"r2":0.564,"mae":1.58,"gap":0.075},{"n":"XGBoost (tuned)","tr":1.247,"te":1.691,"cv":1.765,"cvs":0.017,"r2":0.695,"mae":1.305,"gap":0.262},{"n":"Random Forest (tuned)","tr":1.419,"te":1.752,"cv":1.836,"cvs":0.039,"r2":0.673,"mae":1.37,"gap":0.19},{"n":"Gradient Boosting (tuned)","tr":1.203,"te":1.72,"cv":1.811,"cvs":0.006,"r2":0.685,"mae":1.325,"gap":0.301}],"fi":[{"n":"Supplier economy size","v":0.819},{"n":"Market size (MANATEX)","v":0.452},{"n":"Which market","v":0.211},{"n":"Which product","v":0.192},{"n":"Unit price level","v":0.184},{"n":"Income gap","v":0.113},{"n":"Supplier logistics","v":0.072},{"n":"Distance","v":0.064},{"n":"Supplier income","v":0.054},{"n":"Supplier is China","v":0.052},{"n":"Market rules (MANATEX)","v":0.034},{"n":"Year","v":0.008}],"eff":[{"n":"Supplier is UAE","v":0.35},{"n":"Distance (log)","v":-0.24},{"n":"Supplier economy size (log)","v":1.15},{"n":"Supplier logistics","v":0.45},{"n":"Supplier is China","v":0.45},{"n":"Same customs union (GCC)","v":-0.27}],"manatex":{"SAU":{"TOTAL":604.6,"ease":20.55,"pol":100.0,"risk":21.0,"inc":17.5,"infl":16.45,"ta":60.0,"cult":4.0,"size":3.039},"QAT":{"TOTAL":598.454,"ease":17.05,"pol":100.0,"risk":21.0,"inc":17.5,"infl":16.8,"ta":60.0,"cult":8.0,"size":0.449},"KEN":{"TOTAL":452.508,"ease":21.95,"pol":60.0,"risk":7.0,"inc":5.25,"infl":13.12,"ta":0.0,"cult":8.0,"size":0.334},"TZA":{"TOTAL":409.64,"ease":2.1,"pol":60.0,"risk":7.0,"inc":5.25,"infl":15.58,"ta":0.0,"cult":8.0,"size":0.13}},"audit":{"raw":2673,"clean":2546,"suppliers":126,"train":2036,"test":510,"years":"2019\u20132024"},"fc":[{"m":"KEN","hs":"847290","ay":[2019,2020,2021,2022,2023,2024],"av":[19.113,5.142,4.855,4.097,5.899,7.226],"fy":[2025,2026,2027],"fp":[5.59,6.2,6.303],"lo":[2.609,2.554,2.338],"hi":[11.308,14.006,14.65],"pg":0.35},{"m":"KEN","hs":"847982","ay":[2019,2020,2021,2022,2023,2024],"av":[5.549,3.956,6.817,5.235,7.568,5.248],"fy":[2025,2026,2027],"fp":[5.924,6.173,5.768],"lo":[2.756,2.685,2.157],"hi":[11.984,13.446,13.703],"pg":0.507},{"m":"KEN","hs":"852859","ay":[2019,2020,2021,2022,2023,2024],"av":[7.904,3.989,2.922,3.467,1.945,2.403],"fy":[2025,2026,2027],"fp":[2.531,2.279,2.402],"lo":[1.181,0.924,0.918],"hi":[5.119,4.816,6.074],"pg":0.433},{"m":"KEN","hs":"852862","ay":[2019,2020,2021,2022,2023,2024],"av":[0.317,0.306,0.338,0.209,0.266,0.227],"fy":[2025,2026,2027],"fp":[0.233,0.242,0.234],"lo":[0.108,0.098,0.085],"hi":[0.471,0.54,0.533],"pg":0.442},{"m":"KEN","hs":"901060","ay":[2019,2020,2021,2022,2023,2024],"av":[0.255,0.209,0.108,0.094,0.054,0.079],"fy":[2025,2026,2027],"fp":[0.074,0.068,0.073],"lo":[0.032,0.029,0.027],"hi":[0.168,0.147,0.165],"pg":0.404},{"m":"QAT","hs":"847290","ay":[2019,2020,2021,2022,2023,2024],"av":[14.337,2.647,6.685,6.221,9.515,5.099],"fy":[2025,2026,2027],"fp":[6.708,6.878,6.173],"lo":[3.12,2.801,2.29],"hi":[13.364,15.253,13.791],"pg":0.562},{"m":"QAT","hs":"847982","ay":[2019,2020,2021,2022,2023,2024],"av":[9.042,6.834,8.345,10.973,7.175,12.511],"fy":[2025,2026,2027],"fp":[9.95,9.63,10.623],"lo":[4.257,3.992,3.771],"hi":[20.128,20.401,25.196],"pg":0.339},{"m":"QAT","hs":"852859","ay":[2019,2020,2021,2022,2023,2024],"av":[15.363,31.377,29.371,20.112,14.173,16.019],"fy":[2025,2026,2027],"fp":[16.59,15.559,16.051],"lo":[7.744,6.555,6.114],"hi":[33.561,34.755,39.678],"pg":0.472},{"m":"QAT","hs":"852862","ay":[2020,2021,2022,2023,2024],"av":[3.788,10.016,10.862,7.593,5.141],"fy":[2025,2026,2027],"fp":[7.513,6.644,6.355],"lo":[3.495,2.699,2.404],"hi":[15.198,14.719,15.544],"pg":0.587},{"m":"QAT","hs":"901060","ay":[2019,2020,2021,2022,2023,2024],"av":[0.784,0.706,0.598,1.868,0.304,1.412],"fy":[2025,2026,2027],"fp":[0.929,0.737,0.989],"lo":[0.432,0.302,0.344],"hi":[1.88,1.611,2.19],"pg":0.201},{"m":"SAU","hs":"847290","ay":[2019,2020,2021,2022,2023,2024],"av":[102.03,89.373,52.189,89.408,75.148,36.651],"fy":[2025,2026,2027],"fp":[62.68,55.681,50.386],"lo":[29.155,22.31,17.465],"hi":[143.076,128.326,117.532],"pg":0.643},{"m":"SAU","hs":"847982","ay":[2019,2020,2021,2022,2023,2024],"av":[62.899,57.467,48.7,41.565,59.861,68.098],"fy":[2025,2026,2027],"fp":[55.335,60.873,61.215],"lo":[25.739,26.282,23.85],"hi":[111.942,132.567,137.881],"pg":0.375},{"m":"SAU","hs":"852859","ay":[2019,2020,2021,2022,2023,2024],"av":[74.173,158.246,88.338,43.309,39.35,30.264],"fy":[2025,2026,2027],"fp":[37.223,35.391,34.162],"lo":[17.245,14.269,12.527],"hi":[75.302,77.989,78.369],"pg":0.516},{"m":"SAU","hs":"852862","ay":[2021,2022,2023,2024],"av":[10.425,27.727,47.786,35.66],"fy":[2025,2026,2027],"fp":[36.152,39.495,37.064],"lo":[16.816,16.039,12.961],"hi":[73.134,90.004,89.745],"pg":0.492},{"m":"SAU","hs":"901060","ay":[2019,2020,2021,2022,2023,2024],"av":[9.134,8.096,7.108,15.092,13.025,25.519],"fy":[2025,2026,2027],"fp":[17.118,17.853,19.831],"lo":[7.963,7.184,6.997],"hi":[34.63,39.489,44.509],"pg":0.268},{"m":"TZA","hs":"852859","ay":[2019,2020,2021,2022,2023,2024],"av":[0.711,0.946,1.061,1.163,1.211,1.525],"fy":[2025,2026,2027],"fp":[1.29,1.335,1.38],"lo":[0.6,0.556,0.509],"hi":[2.57,2.96,3.13],"pg":0.373},{"m":"TZA","hs":"852862","ay":[2019,2020,2021,2022,2023,2024],"av":[0.138,0.228,0.091,0.263,0.205,0.135],"fy":[2025,2026,2027],"fp":[0.194,0.175,0.166],"lo":[0.09,0.069,0.06],"hi":[0.443,0.399,0.391],"pg":0.586},{"m":"TZA","hs":"901060","ay":[2019,2020,2021,2022,2023,2024],"av":[0.036,0.038,0.017,0.056,0.024,0.057],"fy":[2025,2026,2027],"fp":[0.043,0.039,0.045],"lo":[0.02,0.016,0.017],"hi":[0.086,0.087,0.104],"pg":0.296}],"bt":{"tot":[["Mean of last 3 years",0.312],["Naive (last year)",0.34],["Damped trend (half)",0.422],["Log-linear trend",0.507]],"sh":[["Gradient boosting",13.86,0.408],["Mean of last 3 shares",14.43,-0.02],["Naive (last share)",14.77,0.052],["XGBoost",14.82,0.352],["Random forest",15.1,0.199],["Ridge",15.26,-0.054]],"pr":[["Naive (last year)",0.439],["Mean of last 3 years",0.613],["Log-linear trend",0.649]],"nc":[["Mean (baseline)",1.331,-0.026],["Random forest",1.36,-0.071],["Ridge",1.473,-0.256],["Gradient boosting",1.547,-0.386]]},"nw":[["SAU","901060",16175,"A",8096201],["SAU","901060",146008,"A",8096201],["SAU","901060",12896,"A",8096201],["SAU","901060",18312,"A",15091641],["SAU","901060",6528,"A",25519261],["SAU","852862",169863,"A",27727376],["SAU","852862",14906,"N",27727376],["SAU","852862",164693,"A",27727376],["SAU","852862",446512,"A",27727376],["SAU","852862",439246,"A",35659614],["SAU","852862",38214,"B",35659614],["SAU","852859",20282,"A",158246398],["SAU","852859",9603,"A",158246398],["SAU","852859",18987,"A",158246398],["SAU","852859",71469,"A",158246398],["SAU","852859",140670,"N",158246398],["SAU","852859",46206,"N",158246398],["SAU","852859",6554,"N",88337547],["SAU","852859",5635,"N",88337547],["SAU","852859",32604,"A",30264169],["SAU","852859",6938,"A",30264169],["SAU","847290",11215,"A",89373454],["SAU","847290",37285,"N",89373454],["SAU","847290",30029,"B",52188666],["SAU","847290",9437,"B",89408356],["SAU","847290",12038,"A",36650773],["SAU","847982",1077105,"N",57466958],["SAU","847982",63092,"A",57466958],["SAU","847982",139981,"A",57466958],["SAU","847982",7500,"A",57466958],["SAU","847982",21000,"A",48700159],["SAU","847982",65275,"N",48700159],["SAU","847982",12349,"A",48700159],["SAU","847982",158647,"A",41565420],["SAU","847982",41847,"A",68097993],["SAU","847982",66035,"A",68097993],["SAU","847982",24367,"B",68097993],["QAT","901060",15040,"A",705833],["QAT","901060",119303,"N",598482],["QAT","901060",30349,"N",598482],["QAT","901060",41147,"N",598482],["QAT","901060",40044,"A",1868273],["QAT","901060",591695,"A",1868273],["QAT","852862",21783,"A",10015831],["QAT","852862",31009,"A",10015831],["QAT","852862",29501,"B",10015831],["QAT","852862",47716,"N",10862417],["QAT","852862",16845,"B",10862417],["QAT","852862",100211,"N",10862417],["QAT","852862",15237,"A",10862417],["QAT","852862",254341,"A",10862417],["QAT","852862",37417,"A",5140997],["QAT","852862",10027,"A",5140997],["QAT","852859",92719,"B",31377095],["QAT","852859",16949,"B",31377095],["QAT","852859",39865,"B",31377095],["QAT","852859",1108094,"B",31377095],["QAT","852859",46948,"B",31377095],["QAT","852859",16578,"B",29370723],["QAT","852859",468843,"B",29370723],["QAT","852859",34095,"B",20111692],["QAT","852859",7306,"B",16019348],["QAT","852859",8554,"A",16019348],["QAT","852859",24837,"N",16019348],["QAT","847290",68211,"A",2647381],["QAT","847290",20871,"A",2647381],["QAT","847290",47481,"A",6684810],["QAT","847290",427901,"A",6220880],["QAT","847290",7349,"A",5099055],["QAT","847982",66277,"A",6833505],["QAT","847982",320897,"B",6833505],["QAT","847982",83649,"N",6833505],["QAT","847982",349984,"A",6833505],["QAT","847982",55225,"A",6833505],["QAT","847982",33204,"A",8344572],["QAT","847982",64309,"N",8344572],["QAT","847982",19470,"A",8344572],["QAT","847982",96785,"A",8344572],["QAT","847982",15581,"N",8344572],["QAT","847982",13959,"N",8344572],["QAT","847982",63883,"B",10972745],["QAT","847982",411309,"A",10972745],["QAT","847982",54588,"B",10972745],["QAT","847982",45985,"N",10972745],["QAT","847982",10143,"A",12510598],["QAT","847982",11035,"A",12510598],["QAT","847982",8226,"N",12510598],["QAT","847982",1409489,"N",12510598],["KEN","852862",6431,"A",306371],["KEN","852862",9032,"B",208859],["KEN","852859",8323,"B",3989226],["KEN","852859",8306,"A",3989226],["KEN","852859",10557,"N",2403333],["KEN","847290",12872,"A",4096973],["KEN","847290",10844,"A",4096973],["KEN","847290",20726,"A",7226164],["KEN","847982",369041,"A",3955747],["KEN","847982",16960,"N",3955747],["KEN","847982",38484,"A",3955747],["KEN","847982",31679,"A",5234711],["KEN","847982",80004,"A",7567729],["KEN","847982",32347,"A",5247876],["TZA","852859",7248,"A",946383],["TZA","852859",12087,"A",946383],["TZA","852859",10827,"A",946383],["TZA","852859",12765,"A",1210800]],"terr":[-0.714,-0.6457,0.2322,0.3893,0.375,-0.0141,0.3739,-0.2084,-0.6533,-0.2644,-0.5677,-0.1167,0.0812,-0.4273,-0.0458,-0.1563,-0.7618,-0.6394,-0.8715,-0.0392,0.0816,-0.0175,0.6857,-0.3645,0.0597,0.3136,-0.1756,0.364,0.291,-0.1847,-0.6245,-0.2371,0.5673,0.0202,-0.6017,-0.2176,0.9933,-1.1107,0.7046,-0.6042,0.1356,0.0058,-0.6544,-0.2107,-0.2989,0.204,0.3193,-0.2041,-0.8489,-0.7654,-0.564,1.0334,0.3962,-0.1904,0.6259,0.3113,0.8253,0.2575,0.263,0.1397,0.2882,-0.6629,0.6146,0.1529,-0.2308,-0.7575,0.6817,-0.3244,0.6893],"ramp":{"KEN":[1.077,1.0,1.0,1.003,1.0,1.456,8.078,1.0,2.487,1.0,1.0,1.0,1.003,1.013],"QAT":[1.0,1.0,5.015,1.0,1.0,1.0,5.466,1.0,1.497,3.321,1.772,1.0,1.098,8.059,1.0,4.887,10.076,1.0,1.0,1.0,14.939,3.805,24.163,1.071,1.017,2.863,1.0,2.449,1.0,1.0,1.056,1.0,1.0,1.0,34.267,1.52,2.075,3.851,1.0,1.945,1.0],"SAU":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.275,1.075,1.0,1.015,1.166,1.622,1.0,1.079,1.0,8.943,1.0,1.0,1.154,1.158,3.547,6.444,1.0,1.0,1.0,1.0,1.0],"TZA":[3.519,1.0,1.004]},"rampAll":[1.077,1.0,1.0,1.003,1.0,1.456,8.078,1.0,2.487,1.0,1.0,1.0,1.003,1.013,1.0,1.0,5.015,1.0,1.0,1.0,5.466,1.0,1.497,3.321,1.772,1.0,1.098,8.059,1.0,4.887,10.076,1.0,1.0,1.0,14.939,3.805,24.163,1.071,1.017,2.863,1.0,2.449,1.0,1.0,1.056,1.0,1.0,1.0,34.267,1.52,2.075,3.851,1.0,1.945,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.275,1.075,1.0,1.015,1.166,1.622,1.0,1.079,1.0,8.943,1.0,1.0,1.154,1.158,3.547,6.444,1.0,1.0,1.0,1.0,1.0,3.519,1.0,1.004],"reg":{"beta":0.03840723609380807,"floor":5594.0,"price_p":0.6579283483989358,"market_p":0.011763115378468421,"cap":0.31670692666435796},"axp":{"KEN847290":[["India","AY","AX",0.162,0.299],["China","AX","AX",0.222,0.256],["South Korea","AX","AX",0.127,0.243],["Taiwan","BX","AY",0.034,0.057],["South Africa","BY","BY",0.054,0.031],["Germany","AZ","BY",0.115,0.03]],"KEN847982":[["China","AX","AX",0.578,0.574],["India","AX","AX",0.127,0.143],["Germany","AZ","AY",0.065,0.113],["France","AZ","BZ",0.041,0.038],["Italy","BY","BY",0.03,0.027],["Netherlands","BZ","BZ",0.02,0.024]],"KEN852859":[["China","AX","AY",0.483,0.458],["Japan","AZ","AY",0.087,0.282],["UAE","BY","AZ",0.034,0.038],["Singapore","BZ","AZ",0.009,0.034],["USA","BY","BY",0.03,0.033],["Egypt","BZ","BZ",0.007,0.028]],"KEN852862":[["China","AY","AY",0.248,0.398],["Philippines","AX","AY",0.487,0.324],["UAE","BZ","AY",0.026,0.075],["Denmark","BZ","AZ",0.021,0.061],["USA","AY","BX",0.081,0.044],["Japan","BZ","BY",0.027,0.036]],"KEN901060":[["China","AY","AX",0.805,0.713],["India","BX","AY",0.099,0.137],["USA","BZ","BY",0.023,0.084],["UAE","CZ","BY",0.007,0.022],["UK","CZ","CZ",0.02,0.017],["GRC","CZ","CZ",0.002,0.01]],"QAT847290":[["India","AY","AY",0.476,0.51],["Germany","AX","AX",0.124,0.168],["South Korea","BX","AX",0.066,0.081],["Hungary","AY","AY",0.204,0.077],["China","BX","BX",0.059,0.077],["Italy","BY","BY",0.014,0.026]],"QAT847982":[["China","AY","AY",0.14,0.174],["France","AZ","AY",0.085,0.144],["Italy","AY","AY",0.185,0.131],["Germany","AY","AY",0.138,0.088],["USA","AY","AX",0.098,0.065],["India","AY","AY",0.05,0.061]],"QAT852859":[["China","AX","AX",0.453,0.689],["Vietnam","AX","AX",0.122,0.104],["USA","BY","AY",0.047,0.087],["Indonesia","BY","BX",0.017,0.038],["Germany","BY","BY",0.012,0.02],["Malaysia","CZ","BZ",0.005,0.017]],"QAT852862":[["China","AX","AX",0.558,0.599],["Philippines","AY","AX",0.165,0.167],["USA","BY","AX",0.042,0.083],["Japan","AZ","BX",0.147,0.046],["Belgium","BX","BX",0.026,0.04],["Switzerland","BY","BY",0.017,0.025]],"QAT901060":[["China","AY","AX",0.324,0.414],["USA","AY","AY",0.429,0.358],["Hungary","AZ","AZ",0.104,0.064],["France","BZ","BY",0.015,0.052],["India","BZ","BY",0.02,0.029],["UK","BY","BY",0.014,0.028]],"SAU847290":[["India","AX","AY",0.413,0.467],["Germany","AY","AX",0.135,0.203],["China","AX","AY",0.144,0.16],["South Korea","BY","BX",0.054,0.056],["Italy","CY","BY",0.008,0.023],["Taiwan","BX","BY",0.016,0.022]],"SAU847982":[["China","AX","AX",0.167,0.2],["Germany","AX","AX",0.133,0.16],["USA","AY","AX",0.147,0.101],["Italy","AX","AX",0.118,0.099],["Japan","AZ","AZ",0.027,0.057],["India","AX","AX",0.041,0.051]],"SAU852859":[["China","AX","AX",0.729,0.82],["USA","BX","BY",0.031,0.051],["Germany","BY","BY",0.008,0.022],["Vietnam","AY","BY",0.079,0.017],["Taiwan","BY","BY",0.011,0.015],["UK","CY","BY",0.007,0.009]],"SAU852862":[["Philippines","AY","AY",0.388,0.429],["China","AX","AX",0.32,0.292],["Belgium","AY","AY",0.119,0.105],["USA","BX","BY",0.029,0.027],["Italy","BZ","BZ",0.026,0.025],["Japan","BY","BY",0.023,0.025]],"SAU901060":[["China","AY","AX",0.715,0.805],["USA","AX","BY",0.082,0.058],["Japan","AY","BY",0.022,0.019],["Italy","BX","BY",0.017,0.016],["Germany","BX","BY",0.019,0.013],["France","BX","BY",0.017,0.011]],"TZA852859":[["China","AX","AX",0.545,0.564],["Turkey","AZ","AZ",0.04,0.063],["USA","AY","AY",0.066,0.054],["Hong Kong","AZ","AZ",0.045,0.045],["Finland","AZ","AY",0.021,0.04],["UAE","AY","AY",0.026,0.03]],"TZA852862":[["Philippines","AY","AY",0.237,0.377],["China","AX","AY",0.279,0.227],["Netherlands","AZ","AZ",0.065,0.115],["Turkey","AZ","AZ",0.117,0.096],["South Korea","BZ","BY",0.021,0.047],["Kenya","BZ","BY",0.012,0.038]],"TZA901060":[["China","AY","AY",0.633,0.492],["India","BZ","AY",0.056,0.128],["UAE","AY","AY",0.069,0.119],["Hong Kong","AZ","AZ",0.1,0.087],["UK","BZ","BZ",0.062,0.076],["Turkey","CZ","BY",0.017,0.054]]},"local":{"stores":[["SA","Projectors","Jarir","Saudi-listed multi-brand retailer (62 showrooms)",32,1.0,733,346,1600],["SA","Projectors","Amazon.sa","Marketplace (many third-party sellers)",338,0.12,633,277,1406],["SA","Projectors","trendyol","Cross-border marketplace (Turkey)",60,0.55,104,53,212],["SA","Projectors","Noon","Regional marketplace",1,1.0,209,209,209],["SA","Paper shredders","Amazon.sa","Marketplace (many third-party sellers)",467,0.07,699,258,1299],["SA","Paper shredders","Noon","Regional marketplace",12,0.25,128,77,234],["SA","Paper shredders","Jarir","Saudi-listed multi-brand retailer (62 showrooms)",4,1.0,533,306,584],["QA","Projectors","Noon","Regional marketplace",832,0.16,124,72,316],["QA","Paper shredders","Jazp","Qatari online office and electronics retailer",12,1.0,437,316,659],["QA","Projector screens","Noon","",1,null,38,38,38],["SA","Projector screens","Amazon SA","",593,null,466,333,807],["SA","Projector screens","Jarir","",6,null,234,215,302],["SA","Projector screens","trendyol","",28,null,69,57,104]],"plastic":[["SA","Maxin India Machinery Manufacturers","Foreign maker selling direct (Hodis 1000 handles plastic film and bags)","India; lists a Riyadh address","company's own page"],["SA","H.R. Plastic Industries","Foreign maker of plastic recycling lines incl. two-shaft shredder","India (Ahmedabad); no Saudi office","company's own page"],["SA","Advance Hydrau Tech","Foreign maker selling direct (metal shredders and balers)","India (New Delhi); no Saudi office","company's own page"],["SA","San Lan 'Top 10' list (ART, JIS, DWS, ...)","Claimed Saudi shredder suppliers","Unverified","EXCLUDED"],["SA","Napco National","Buyer: plastic recycler (sort wash granulate)","Dammam HQ; plants Riyadh Dammam Jeddah","company page + ENF"],["SA","Al Qaryan Group","Buyer: scrap and plastic recycler","Dammam; Saudi and UAE","ENF directory"],["SA","SPGS","Buyer: plastic recycler","Saudi Arabia","ENF directory"],["SA","Creative Recycling World (Bariq)","Buyer: PET recycler","Jeddah","news"],["SA","13 further recyclers (Arabian Ladina, Rawatim, Techno-Plast, Nova Plast, Eastern Horse, ...)","Buyers: plastic recyclers","Saudi Arabia","ENF directory"],["QA","Doha Plastics","Buyer: plastic recycler (10 polymers)","Qatar; 200 staff","ENF directory"],["QA","Al Haya Enviro, Al Safa Plastic Factory, Global Focus Plastic, Plastic Waste Recycling Factory","Buyers: plastic recyclers","Qatar","ENF directory"],["QA","UAE-based supplier (customs record)","Seller: entered Qatar industrial shredders 2024","UAE","customs data"]],"supply":[["Office machines",2024,0.09,0.983,0.002],["Industrial shredders",2024,2.34,0.971,0.033],["Displays & signage",2024,3.32,0.95,0.104],["Projectors",2024,2.5,1.0,0.07],["Projector screens",2024,0.82,0.958,0.031]]}}</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent);
+const MK={SAU:'Saudi Arabia',QAT:'Qatar',KEN:'Kenya',TZA:'Tanzania'};
+const MCOL={SAU:'var(--sau)',QAT:'var(--qat)',KEN:'var(--ken)',TZA:'var(--tza)'};
+const STEPS=[
+ ['s1','The data','Competitor sales stock'],
+ ['s2','The model','12 models compared'],
+ ['s3','Entry openness','Where a newcomer fits'],
+ ['s4','MANATEX check','Scores vs live data'],
+ ['s5','Break-even','Country choice'],
+ ['s6','Entry scenarios','Weights and scores'],
+ ['s7','Competitor shocks','Monte Carlo'],
+ ['s8','Predicted inventory','Forecast 2025–27'],
+ ['s9','Entry price simulation','Real entrants, 5,000 draws'],
+ ['s10','Local suppliers','Who sells locally'],
+ ['s11','Risk register','Likelihood × impact'],
+ ['s12','Recommendation','Live verdict']];
+const S={mkt:'SAU',hs:'852862',gap:0.20,w:[1,1,1,1,1],mx:{ease:true,pol:true,risk:true,inc:true,ta:true,cult:true},
+ cost:29000,price:505,contrib:87,cw:[25,25,20,15,15],randW:true,
+ shocks:[0.5,0.4,0.3,0.3,0.2,0.3],sim:null,fm:'QAT',fh:'852862',tier:'N',thr:168670,es:null,simple:true,risk:{L:{},I:{}}};
+try{const v=localStorage.getItem('dm_view');if(v)S.simple=v==='simple'}catch(e){}
+const PLAIN={s1:'Who sells there now',s2:'Which prediction method to trust',s3:'Which markets welcome newcomers',s4:'Checking the old MANATEX scores',s5:'How much we must sell to cover costs',s6:'Four ways to enter',s7:'What if rivals fight back?',s8:'Will these markets grow?',s9:'How did real newcomers do?',s10:'Who sells locally today',s11:'What could go wrong',s12:'Our answer'};
+const SIG=['Market growth','Low concentration','No dominant rival','Newcomers accepted','Room above budget tier'];
+const fmt=(v,d=1)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>(v*100).toFixed(d)+'%';
+const usd=m=>m>=1?'USD '+fmt(m,1)+'m':'USD '+fmt(m*1000,0)+'k';
+const el=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstElementChild};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- small SVG chart helpers ---------- */
+function hbars(items,{w=640,max=null,unit=v=>v,color=()=>'var(--bar)',label=110,ref=null,refLabel=''}={}){
+  const rowH=26, pad=6, H=items.length*rowH+ (ref!=null?22:8);
+  const mx=(max ?? (Math.max(...items.map(i=>Math.abs(i.v)),(ref ?? 0))*1.08)) || 1;
+  const x0=label, W=w-x0-70;
+  let s=`<svg viewBox="0 0 ${w} ${H}" width="100%" role="img" aria-label="bar chart">`;
+  items.forEach((it,i)=>{const y=i*rowH+pad, bw=Math.max(1,Math.abs(it.v)/mx*W);
+    s+=`<text x="${x0-8}" y="${y+14}" text-anchor="end" font-size="12" fill="var(--fg)">${esc(it.n)}</text>`;
+    s+=`<rect x="${x0}" y="${y+3}" width="${bw}" height="16" rx="3" fill="${color(it,i)}"><title>${esc(it.n)}: ${esc(unit(it.v))}</title></rect>`;
+    s+=`<text x="${x0+bw+6}" y="${y+15}" font-size="12" fill="var(--fg)" font-weight="600">${esc(unit(it.v))}</text>`;});
+  if(ref!=null){const rx=x0+ref/mx*W;s+=`<line x1="${rx}" x2="${rx}" y1="2" y2="${H-18}" stroke="var(--hot)" stroke-dasharray="4 3"/><text x="${rx}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--hot)">${esc(refLabel)}</text>`}
+  return s+'</svg>';
+}
+function lineChart(years,series,{w=640,h=200,unit=v=>v}={}){
+  const all=series.flatMap(s=>s.y), mx=Math.max(...all)*1.12||1, x0=46,y0=14,W=w-x0-60,Hh=h-y0-28;
+  const X=i=>x0+i*(W/(years.length-1||1)), Y=v=>y0+Hh-v/mx*Hh;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="line chart">`;
+  [0,.5,1].forEach(f=>{const v=mx*f/1.12;s+=`<line x1="${x0}" x2="${x0+W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${esc(unit(v))}</text>`});
+  years.forEach((yr,i)=>s+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${yr}</text>`);
+  series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="${se.wd||2.5}" points="${se.y.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`;
+    const li=se.y.length-1;s+=`<circle cx="${X(li)}" cy="${Y(se.y[li])}" r="3.5" fill="${se.c}"/><text x="${X(li)+6}" y="${Y(se.y[li])+4}" font-size="11" fill="${se.c}" font-weight="600">${esc(se.n)}</text>`});
+  return s+'</svg>';
+}
+function fanChart(f,{w=640,h=230}={}){
+  const yrs=[...f.ay,...f.fy], mx=Math.max(...f.av,...f.hi)*1.08||1, x0=50,y0=14,W=w-x0-70,H=h-y0-28;
+  const X=y=>x0+(y-yrs[0])*(W/(yrs.at(-1)-yrs[0]||1)), Y=v=>y0+H-v/mx*H;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Actual and forecast imports">`;
+  [0,.5,1].forEach(q=>{const v=mx*q/1.08;s+=`<line x1="${x0}" x2="${x0+W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${x0-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(v,v<10?1:0)}</text>`});
+  yrs.forEach(y=>s+=`<text x="${X(y)}" y="${h-8}" text-anchor="middle" font-size="11" fill="var(--muted)">${y}</text>`);
+  const la=f.ay.at(-1), lv=f.av.at(-1);
+  const top=[[la,lv],...f.fy.map((y,i)=>[y,f.hi[i]])], bot=[...f.fy.map((y,i)=>[y,f.lo[i]])].reverse().concat([[la,lv]]);
+  s+=`<polygon points="${top.concat(bot).map(([a,b])=>X(a)+','+Y(b)).join(' ')}" fill="var(--accent)" fill-opacity=".15" stroke="none"/>`;
+  s+=`<polyline fill="none" stroke="var(--fg)" stroke-width="2.4" points="${f.ay.map((y,i)=>X(y)+','+Y(f.av[i])).join(' ')}"/>`;
+  s+=`<polyline fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="6 4" points="${[[la,lv],...f.fy.map((y,i)=>[y,f.fp[i]])].map(([a,b])=>X(a)+','+Y(b)).join(' ')}"/>`;
+  s+=`<text x="${X(f.fy.at(-1))+6}" y="${Y(f.fp.at(-1))+4}" font-size="11" fill="var(--accent)" font-weight="600">Forecast</text><text x="${X(la)-4}" y="${Y(lv)-8}" text-anchor="end" font-size="11" fill="var(--fg)">Actual</text>`;
+  return s+'</svg>';
+}
+function spark(y){const mx=Math.max(...y)||1,w=80,h=22;return `<svg viewBox="0 0 ${w} ${h}" width="80" height="22" aria-hidden="true"><polyline fill="none" stroke="var(--accent)" stroke-width="1.8" points="${y.map((v,i)=>(i*(w-4)/(y.length-1||1)+2)+','+(h-2-v/mx*(h-4))).join(' ')}"/></svg>`}
+
+/* ---------- engines ---------- */
+function openness(){
+  const ws=S.w.reduce((a,b)=>a+b,0)||1;
+  const L=D.lines.map(l=>({...l,op:100*l.s.reduce((a,v,i)=>a+v*S.w[i],0)/ws}));
+  const C={};
+  for(const m of Object.keys(MK)){const ls=L.filter(l=>l.m===m), tot=ls.reduce((a,l)=>a+l.size,0);
+    C[m]={m,size:tot,op:ls.reduce((a,l)=>a+l.op*l.size/tot,0),best:[...ls].sort((a,b)=>b.op-a.op)}}
+  const arr=Object.values(C);
+  const rk=(k)=>{const s=[...arr].sort((a,b)=>b[k]-a[k]);s.forEach((c,i)=>c[k+'R']=i+1)};rk('op');rk('size');
+  arr.forEach(c=>c.comb=(c.opR+c.sizeR)/2);arr.sort((a,b)=>a.comb-b.comb||a.opR-b.opR);arr.forEach((c,i)=>c.rank=i+1);
+  return {L,C,order:arr};
+}
+function modelPick(){const ok=D.models.filter(m=>!m.n.startsWith('Naive')&&m.gap<=S.gap);return ok.length?ok.reduce((a,b)=>a.cv<b.cv?a:b):null}
+const LIVE={pol:{SAU:-0.02,QAT:0.97,KEN:-1.26,TZA:-0.37},notch:{SAU:4.67,QAT:3.33,KEN:15.67,TZA:14},gdppc:{SAU:34537,QAT:72525,KEN:2363,TZA:1319}};
+function rescale(vals,lo,hi,invert=false){const v=Object.values(vals),mn=Math.min(...v),mx=Math.max(...v),o={};for(const k in vals){let f=(vals[k]-mn)/(mx-mn);if(invert)f=1-f;o[k]=lo+f*(hi-lo)}return o}
+function manatex(){
+  const M=D.manatex,out={};const pol=rescale(LIVE.pol,60,100),risk=rescale(LIVE.notch,7,21,true),
+    inc=rescale(Object.fromEntries(Object.entries(LIVE.gdppc).map(([k,v])=>[k,Math.log(v)])),5.25,17.5);
+  const easeAvg=Object.values(M).reduce((a,c)=>a+c.ease,0)/4;
+  for(const m in M){const b=M[m];let t=b.TOTAL,ch={};
+    if(S.mx.ease){ch.ease=easeAvg-b.ease}
+    if(S.mx.pol){ch.pol=pol[m]-b.pol}
+    if(S.mx.risk){ch.risk=risk[m]-b.risk}
+    if(S.mx.inc){ch.inc=inc[m]-b.inc}
+    if(S.mx.ta&&m==='KEN'){ch.ta=60-b.ta}
+    if(S.mx.cult&&m==='SAU'){ch.cult=8-b.cult}
+    const d=Object.values(ch).reduce((a,v)=>a+v,0);out[m]={base:b.TOTAL,corr:t+d,ch}}
+  return out;
+}
+function breakeven(o){const units=S.contrib>0?S.cost/S.contrib:Infinity, sales=units*S.price/1e6;
+  const per=o.L.map(l=>({...l,share:sales/l.size}));return {units,sales,per}}
+const CRIT=['Market reach','Cost and risk','Speed to first sale','Ease of exit','Fit with the data'];
+const SCN=[{k:'A',n:'A · Export to several Saudi partners'},{k:'B',n:'B · One exclusive Saudi distributor'},{k:'C',n:'C · Own Saudi entity'},{k:'D',n:'D · Qatar first, then Saudi'}];
+const BASE=[[4,4,4,5,5],[4,4,4,2,4],[5,1,1,1,3],[2,3,4,2,3]];
+const SHOCKS=[
+ {n:'China cuts prices',d:'China already sells shredders at about USD 8.5/kg and grew from USD 4.9m to 15.3m.',e:{1:[-.5,-.5,-1,-.5]}},
+ {n:'Big brands lock up installers',d:'Philippine-made projectors rose from USD 1.6m to 17.8m; their brands sign partners first.',e:{0:[-.5,-1.5,0,-.5]}},
+ {n:'SABER certification delay',d:'Every Saudi shipment needs a SABER certificate first.',e:{2:[-1,-1,-1,0]}},
+ {n:'First partner underperforms',d:'Hurts exclusive set-ups most (B, and D under Qatar’s agency law).',e:{0:[-.5,-1.5,0,-1.5]}},
+ {n:'Public tenders grow',d:'Only an own Saudi entity can bid above SAR 1m.',e:{0:[0,0,1.5,0]}},
+ {n:'Rivals hold stock in Saudi',d:'Shrinks the Dubai speed edge for partner-led routes.',e:{4:[-.5,-.5,0,0]}}];
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gamma1(r){return -Math.log(1-r())} // shape-1 gamma: flat Dirichlet
+function simulate(){
+  const N=10000,R=rng(2026),wins=[0,0,0,0],scores=[[],[],[],[]],winIf=SHOCKS.map(()=>[0,0]);
+  const fw=S.cw.map(v=>v/(S.cw.reduce((a,b)=>a+b,0)||1));
+  for(let n=0;n<N;n++){
+    const sc=BASE.map(r=>r.slice()), hit=SHOCKS.map((s,i)=>R()<S.shocks[i]);
+    hit.forEach((h,i)=>{if(!h)return;for(const c in SHOCKS[i].e)SHOCKS[i].e[c].forEach((v,j)=>{sc[j][c]=Math.min(5,Math.max(0,sc[j][c]+v))})});
+    let w=fw; if(S.randW){const g=CRIT.map(()=>gamma1(R)),t=g.reduce((a,b)=>a+b,0);w=g.map(x=>x/t)}
+    const tot=sc.map(r=>r.reduce((a,v,i)=>a+v*w[i],0)); let bi=0;tot.forEach((v,i)=>{if(v>tot[bi])bi=i});
+    wins[bi]++;tot.forEach((v,i)=>scores[i].push(v));
+    hit.forEach((h,i)=>{if(h){winIf[i][0]++;if(bi===0)winIf[i][1]++}});
+  }
+  const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]};
+  S.sim={N,win:wins.map(v=>v/N),q:scores.map(a=>[q(a,.1),q(a,.5),q(a,.9)]),aIf:winIf.map(([n,a])=>n?a/n:null)};
+}
+const HSN={'852859':'Displays & signage','852862':'Projectors','901060':'Projector screens','847290':'Office machines','847982':'Industrial shredders'};
+function entrySim(){ const R=rng(7), N=5000, out=[];
+  for(const f of D.fc){ const pool0=D.nw.filter(r=>r[0]===f.m&&r[3]===S.tier); const pool=pool0.length>=5?pool0:D.nw.filter(r=>r[3]===S.tier);
+    const mp=(D.ramp[f.m]&&D.ramp[f.m].length>=5)?D.ramp[f.m]:D.rampAll; const base=f.fp[1]*1e6; let hit=0; const v1=[];
+    for(let i=0;i<N;i++){ const tot=base*Math.exp(D.terr[Math.floor(R()*D.terr.length)]+D.terr[Math.floor(R()*D.terr.length)]);
+      const e=pool[Math.floor(R()*pool.length)]; let v=e[2]*Math.pow(tot/e[4],D.reg.beta); v=Math.min(v,D.reg.cap*tot);
+      v1.push(v); if(v*mp[Math.floor(R()*mp.length)]>=S.thr) hit++; }
+    v1.sort((a,b)=>a-b); out.push({m:f.m,hs:f.hs,p:hit/N,pg:f.pg,odds:hit/N*f.pg,med:v1[Math.floor(N/2)],p90:v1[Math.floor(N*.9)],pool:pool.length,own:pool0.length>=5}); }
+  out.sort((a,b)=>b.odds-a.odds); S.es=out; }
+/* ---------- risk register: score = likelihood (1–5) × impact (1–5) ---------- */
+const LSC=[[1,'Rare','under 10%'],[2,'Unlikely','10–29%'],[3,'Possible','30–49%'],[4,'Likely','50–69%'],[5,'Almost certain','70% or more']];
+const ISC=[[1,'Negligible','no change to the plan'],[2,'Minor','small cost or under a month of delay'],[3,'Moderate','a quarter of delay, or lower margin on one line'],[4,'Major','forces a change of partner, product or price'],[5,'Severe','stops entry or loses the test budget']];
+const p2L=p=>p<.1?1:p<.3?2:p<.5?3:p<.7?4:5;
+const band=s=>s>=15?'Critical':s>=10?'High':s>=5?'Medium':'Low';
+const RISKS=[
+ {id:'R1',n:'Sales stay below break-even for 3 years',src:'data',p:()=>{const d=decide();return 1-d.test.p},why:()=>`Only ${pct(decide().test.p,0)} of simulated newcomers in the test market reach USD ${fmt(S.thr,0)} in 3 years (step 9)`,I:4,m:'Keep the test small and cheap; stop rule at day 90; partner route needs no own office',o:'Abhinav (EM)',w:'Year-1 orders below plan by month 6'},
+ {id:'R2',n:'Real costs push break-even far higher',src:'judgement',L:3,why:()=>'Break-even uses example costs (USD 29,000 test cost, USD 87 profit per unit); Dubai Machines has not supplied real ones',I:5,m:'Get real landed costs and margins in days 1–30 before committing stock',o:'Abhinav (EM)',w:'Landed cost per unit above USD 418'},
+ {id:'R3',n:'China cuts prices',src:'step7',k:0,why:()=>'China sells shredders at about USD 8.5/kg and grew from USD 4.9m to 15.3m (Comtrade)',I:3,m:'Price against EU/US units, not China; sell uptime, parts and service',o:'Dhruv (PMO)',w:'China share of Saudi shredders above 20%'},
+ {id:'R4',n:'Big brands lock up installers',src:'step7',k:1,why:()=>'Philippine-made projectors grew from USD 1.6m to 17.8m; their brands sign partners first',I:4,m:'Target installers without an exclusive brand; several non-exclusive partners',o:'Dip (BA)',w:'A shortlisted installer signs an exclusive brand deal'},
+ {id:'R5',n:'No suitable Qatari agent',src:'judgement',L:3,why:()=>'Qatar requires a Qatari, exclusive, registered agent; only one conditional candidate found (Techno Q)',I:4,m:'Check Techno Q ownership first; if it fails, run the test in Saudi Arabia with partners',o:'Dip (BA)',w:'No agent confirmed by day 60'},
+ {id:'R6',n:'Weak partner interest',src:'judgement',L:3,why:()=>'No partner contacted yet; go/no-go needs 5 of 8 meetings to show interest',I:4,m:'Book 8 meetings in days 1–30; go only if 5 or more show interest',o:'Dip (BA)',w:'Fewer than 3 interested after 5 meetings'},
+ {id:'R7',n:'First partner underperforms',src:'step7',k:3,why:()=>'Exclusive set-ups are hard to exit, especially under Qatar’s agency law',I:4,m:'Non-exclusive contracts, one partner per line, 90-day review',o:'Dhruv (PMO)',w:'Partner misses its first-quarter order target'},
+ {id:'R8',n:'SABER certification delay',src:'step7',k:2,why:()=>'Every Saudi shipment needs SABER certificates before customs clears it',I:3,m:'Start SABER for the first models in days 1–30',o:'Dhruv (PMO)',w:'Certificate not issued within 6 weeks'},
+ {id:'R9',n:'Test market shrinks',src:'data',p:()=>1-decide().test.pg,why:()=>`Forecast gives ${pct(decide().test.pg,0)} chance the ${MK[decide().test.m]} ${HSN[decide().test.hs].toLowerCase()} market grows 2024→27 (step 8)`,I:3,m:'Plan to break even in a flat market; watch 2025 customs data',o:'Joel (DA)',w:'2025 imports below the forecast’s lower band'},
+ {id:'R10',n:'Rivals hold stock in Saudi Arabia',src:'step7',k:5,why:()=>'Shrinks the delivery-speed edge of shipping from Dubai',I:3,m:'Promise and track delivery days to Riyadh, Jeddah, Dammam',o:'Dhruv (PMO)',w:'Rival quotes same-week delivery'},
+ {id:'R11',n:'Public tenders grow (missed upside)',src:'step7',k:4,why:()=>'Since 2024 only firms with a Saudi regional HQ can win government contracts above SAR 1m',I:2,m:'Leave tenders to partners with a Saudi base; revisit at year 2',o:'Abhinav (EM)',w:'Tender share of demand rises'},
+ {id:'R12',n:'Currency moves',src:'judgement',L:1,why:()=>'The dirham, riyal and Qatari riyal are all pegged to the US dollar',I:3,m:'Invoice in AED or USD',o:'Joel (DA)',w:'Any peg change announced'}];
+function riskScores(){return RISKS.map(r=>{
+  let L,lsrc;
+  if(S.risk.L[r.id]!=null){L=S.risk.L[r.id];lsrc='your setting'}
+  else if(r.src==='step7'){L=p2L(S.shocks[r.k]);lsrc=`step 7 chance ${pct(S.shocks[r.k],0)}`}
+  else if(r.src==='data'){const p=r.p();L=p2L(p);lsrc=`data: ${pct(p,0)} chance`}
+  else {L=r.L;lsrc='team judgement'}
+  const I=S.risk.I[r.id]??r.I, sc=L*I;
+  return {...r,L,I,lsrc,sc,band:band(sc),why:r.why()}}).sort((a,b)=>b.sc-a.sc||b.I-a.I)}
+function heatmap(rs){let h='<div class="hm" role="img" aria-label="Risk heat map: likelihood up, impact across">';
+ for(let L=5;L>=1;L--){h+=`<div class="ax">${L}</div>`;for(let I=1;I<=5;I++){const here=rs.filter(r=>r.L===L&&r.I===I);h+=`<div class="cell b-${band(L*I)}" title="Likelihood ${L} × impact ${I} = ${L*I}">${here.map(r=>`<b>${r.id}</b>`).join('')}</div>`}}
+ h+=`<div></div>${[1,2,3,4,5].map(i=>`<div class="ax">${i}</div>`).join('')}</div><div class="note" style="display:flex;justify-content:space-between;margin-top:4px"><span>↑ Likelihood</span><span>Impact →</span></div>`;return h}
+const riskView=()=>{const rs=riskScores();const cnt=b=>rs.filter(r=>r.band===b).length;const opt=(v,sel)=>[1,2,3,4,5].map(i=>`<option ${i===v?'selected':''}>${i}</option>`).join('');
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>11 · Risk register</h2><span class="pill a">Mix of data and judgement · each source shown</span></div>
+ <p class="muted" style="margin-top:6px">Risk score = likelihood (1–5) × impact (1–5), so 1 to 25. Likelihoods come from the data where we have it (steps 8–9), from the shock chances in step 7, or from team judgement. Change any score below; the verdict bar updates.</p></div>
+ <div class="kpis"><div class="kpi"><div class="l">Critical (15–25)</div><div class="b" style="color:var(--bad)">${cnt('Critical')}</div></div><div class="kpi"><div class="l">High (10–14)</div><div class="b" style="color:var(--hot)">${cnt('High')}</div></div><div class="kpi"><div class="l">Medium (5–9)</div><div class="b" style="color:var(--warn)">${cnt('Medium')}</div></div><div class="kpi"><div class="l">Low (1–4)</div><div class="b" style="color:var(--good)">${cnt('Low')}</div></div></div>
+ <div class="row"><div class="card"><h3>Heat map</h3><div style="margin-top:10px">${heatmap(rs)}</div></div>
+ <div class="card"><h3>Top five risks and what we do about them</h3><div class="rk" style="margin-top:10px">${rs.slice(0,5).map(r=>`<div class="it"><div class="sc b-${r.band}">${r.sc}<small>${r.band}</small></div><div><b>${r.id} · ${esc(r.n)}</b><div class="note" style="display:block">${esc(r.why)}</div><div style="margin-top:4px;font-size:14px"><b>Action:</b> ${esc(r.m)}</div></div></div>`).join('')}</div></div></div>
+ <div class="card"><h3>Full register</h3><div class="tw"><table><thead><tr><th>ID</th><th>Risk</th><th class="r">Likelihood</th><th class="r">Impact</th><th class="r">Score</th><th>Where likelihood comes from</th><th>Action</th><th>Owner</th><th>Early warning</th></tr></thead><tbody>
+ ${rs.map(r=>`<tr><td>${r.id}</td><td>${esc(r.n)}</td><td class="r"><select id="rl_${r.id}" aria-label="Likelihood of ${esc(r.n)}">${opt(r.L)}</select></td><td class="r"><select id="ri_${r.id}" aria-label="Impact of ${esc(r.n)}">${opt(r.I)}</select></td><td class="r"><span class="band b-${r.band}">${r.sc}</span></td><td>${esc(r.lsrc)}</td><td>${esc(r.m)}</td><td>${esc(r.o)}</td><td>${esc(r.w)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="controls" style="margin-top:10px"><button class="btn ghost" id="riskreset">Reset risk scores</button></div></div>
+ <div class="row"><div class="card"><h3>Likelihood scale</h3><div class="tw"><table><tbody>${LSC.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Impact scale (on the entry plan)</h3><div class="tw"><table><tbody>${ISC.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin-top:8px">Bands: 1–4 low, 5–9 medium, 10–14 high, 15–25 critical.</p></div></div>
+ ${nav(10)}</section>`};
+function weighted(){const t=S.cw.reduce((a,b)=>a+b,0)||1;return BASE.map(r=>r.reduce((a,v,i)=>a+v*S.cw[i]/t,0))}
+
+/* ---------- decision ---------- */
+function decide(){
+  const o=openness(), be=breakeven(o), mx=manatex();
+  const short=o.order.slice(0,2).map(c=>c.m);
+  const cand=short.map(m=>{const best=o.C[m].best[0];const sh=be.per.find(p=>p.m===m&&p.hs===best.hs).share;return {m,best,share:sh}});
+  cand.sort((a,b)=>a.share-b.share);
+  const final=cand[0], alt=cand[1];
+  const leads=o.C[final.m].best.slice(0,2);
+  if(!S.sim)simulate();
+  const wi=S.sim.win.indexOf(Math.max(...S.sim.win));
+  const pick=modelPick();
+  const mxLead=Object.entries(mx).sort((a,b)=>b[1].corr-a[1].corr)[0][0];
+  if(!S.es)entrySim(); const test=S.es[0];
+  return {o,be,mx,short,final,alt,leads,scen:SCN[wi],scenP:S.sim.win[wi],pick,mxLead,test};
+}
+const PARTNERS={
+ '852862':{SAU:['IPS (AV distributor and integrator)','HASOUB (Jeddah, ELV/ICT distributor)','Maktabi Tech (AV solutions)','Techno Q (regional integrator)'],QAT:['Techno Q, if its ownership meets Qatar’s agency law']},
+ '847982':{SAU:['Al Qaryan Group (scrap processor, direct buyer)','Creative Recycling World / Bariq (PET recycler, direct buyer)','Service partner still to find'],QAT:['No Qatari agent found yet']},
+ '901060':{SAU:['Same AV installers as projectors'],QAT:['Same AV installers as projectors']},
+ '852859':{SAU:['FVC (reserve; holds a rival display brand)'],QAT:['FVC (reserve)']},
+ '847290':{SAU:['No partner found yet'],QAT:['No partner found yet']}};
+
+/* ---------- render ---------- */
+function renderVerdict(){const d=decide();
+  if(S.simple){document.getElementById('verdict').innerHTML=`
+   <div><div class="k">1 · Try first in</div><div class="v">${MK[d.test.m]} · ${HSN[d.test.hs]}<small>best record for real newcomers (${pct(d.test.odds,0)} chance)</small></div></div>
+   <div><div class="k">2 · Then grow in</div><div class="v">${MK[d.final.m]}<small>biggest market; we need only ${pct(d.final.share,2)} of it to cover costs</small></div></div>
+   <div><div class="k">3 · Sell</div><div class="v">${d.leads.map(l=>l.p).join(' + ')}<small>the products where newcomers get in most easily</small></div></div>
+   <div><div class="k">4 · How</div><div class="v">Through local partners<small>best in ${pct(d.scenP,0)} of ${S.sim.N.toLocaleString()} imagined futures</small></div></div>
+   <div><div class="k">How sure are we?</div><div class="v">Medium · ${(()=>{const r=riskScores();return r.filter(x=>x.band==='Critical').length+' critical, '+r.filter(x=>x.band==='High').length+' high risks'})()}<small>market data is real; costs are examples until Dubai Machines confirms</small></div></div>`;return}
+  document.getElementById('verdict').innerHTML=`
+   <div><div class="k">Test market (real entrants)</div><div class="v">${MK[d.test.m]} · ${HSN[d.test.hs]}<small>entry odds ${pct(d.test.odds,0)}</small></div></div>
+   <div><div class="k">Scale market (break-even)</div><div class="v">${MK[d.final.m]}<small>needs ${pct(d.final.share,2)} of its most open line</small></div></div>
+   <div><div class="k">Lead products</div><div class="v">${d.leads.map(l=>l.p).join(' + ')}<small>openness ${d.leads.map(l=>fmt(l.op,0)).join(' and ')}</small></div></div>
+   <div><div class="k">Entry route</div><div class="v">${d.scen.n.split(' · ')[1]}<small>first in ${pct(d.scenP,1)} of ${S.sim.N.toLocaleString()} runs</small></div></div>
+   <div><div class="k">Model used</div><div class="v">${d.pick?d.pick.n:'None passes'}<small>${d.pick?'explains '+pct(d.pick.r2,0)+' of test variation':'loosen the overfit limit'}</small></div></div>`;
+}
+function renderRail(cur){document.getElementById('rail').innerHTML=`<a href="#s0" class="${cur==='s0'?'on':''}" ${cur==='s0'?'aria-current="step"':''}><span class="n">★</span><span>Start here<br><span class="muted" style="font-size:12px">The story in one page</span></span></a>`+STEPS.map((s,i)=>`<a href="#${s[0]}" class="${s[0]===cur?'on':''}" ${s[0]===cur?'aria-current="step"':''}><span class="n">${i+1}</span><span>${S.simple?PLAIN[s[0]]:s[1]}<br><span class="muted" style="font-size:12px">${S.simple?s[1]:s[2]}</span></span></a>`).join('')+`<div class="rail-sub">Teal pill = verified data. Orange pill = our assumption or illustration.</div>`}
+function nav(i){const p=STEPS[i-1],n=STEPS[i+1],nm=s=>S.simple?PLAIN[s[0]]:s[1];return `<div class="stepnav">${p?`<a class="btn ghost" href="#${p[0]}">← ${nm(p)}</a>`:'<a class="btn ghost" href="#s0">← Start here</a>'}${n?`<a class="btn" href="#${n[0]}">Next: ${nm(n)} →</a>`:''}</div>`}
+
+const V={};
+V.s11=riskView;
+V.s1=()=>{const lines=D.lines.filter(l=>l.m===S.mkt);if(!lines.find(l=>l.hs===S.hs))S.hs=lines[0].hs;const l=lines.find(x=>x.hs===S.hs);
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>1 · Every competitor sale, treated as one big stock</h2><span class="pill v">Verified · UN Comtrade</span></div>
+ <p class="muted" style="margin-top:6px">${D.audit.raw.toLocaleString()} import records, cleaned to ${D.audit.clean.toLocaleString()} rows from ${D.audit.suppliers} supplier countries, ${D.audit.years}. Dubai Machines is not in this data: it has not exported to these markets yet. These are the rivals it would meet.</p>
+ <div class="controls" style="margin-top:12px">
+  <label class="c" for="mk">Market<select id="mk">${Object.entries(MK).map(([k,v])=>`<option value="${k}" ${k===S.mkt?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="c" for="pr">Product line<select id="pr">${lines.map(x=>`<option value="${x.hs}" ${x.hs===S.hs?'selected':''}>${x.p}</option>`).join('')}</select></label></div></div>
+ <div class="kpis">
+  <div class="kpi"><div class="l">Imports a year</div><div class="b">${usd(l.size)}</div></div>
+  <div class="kpi"><div class="l">Market growth a year (all sellers)</div><div class="b ${l.cagr>=0?'up':'dn'}">${l.cagr>=0?'▲ +':'▼ '}${pct(l.cagr)}</div></div>
+  <div class="kpi"><div class="l">Leading supplier</div><div class="b">${esc(l.top1)} ${pct(l.top1s,0)}</div></div>
+  <div class="kpi"><div class="l">Concentration (0 = spread out, 1 = one seller)</div><div class="b">${fmt(l.hhi,2)}</div></div>
+  <div class="kpi"><div class="l">New suppliers recently</div><div class="b">${pct(l.newc,0)}</div></div></div>
+ <div class="row">
+  <div class="card"><h3>Total imports by year, USD m</h3>${lineChart(l.years,[{n:'Total',y:l.tot,c:'var(--accent)'}],{unit:v=>fmt(v,v<10?1:0)})}</div>
+  <div class="card"><h3>Where the value sits by price tier</h3>${hbars([{n:'Budget',v:l.bud},{n:'Mid',v:l.mid},{n:'Premium',v:l.pre}],{max:1,unit:v=>pct(v,0),color:(it)=>it.n==='Budget'?'var(--bar)':'var(--accent)',label:80})}
+   <p class="note">Tiers are thirds of unit value (USD per kg) within this product line.</p></div></div>
+ <div class="card"><div class="head"><h3>Top five competitors (ABC–XYZ inventory class)</h3><span class="note">A = top 80% of value · X = steady, Z = erratic</span></div>
+ <div class="tw"><table><thead><tr><th>Supplier country</th><th class="r">Share</th><th>Class</th><th class="r">USD/kg</th><th>Price position</th><th>Trend</th><th>By year</th></tr></thead><tbody>
+ ${l.comp.map(c=>`<tr><td>${esc(c.n)}</td><td class="r">${pct(c.share,1)}</td><td><span class="chip ${c.cls}">${c.cls}</span></td><td class="r">${c.uv??'–'}</td><td>${esc(c.pos)}</td><td class="${(c.trend??0)>=0?'up':'dn'}">${c.trend==null?'–':((c.trend>=0?'▲ +':'▼ ')+pct(c.trend,0))}</td><td>${spark(c.y)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:8px">Trend compares the last two years with the first two. AX or AY = large and entrenched: avoid fighting on price. AZ = large but erratic: an opening.</p></div>
+ ${nav(0)}</section>`};
+V.s2=()=>{const pick=modelPick(),ms=[...D.models].sort((a,b)=>a.cv-b.cv);
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>2 · Which model explains competitor sales best?</h2><span class="pill v">Verified · our pipeline</span></div>
+ <p class="muted" style="margin-top:6px">Target: log of each supplier's yearly sales into each market and product (${D.audit.clean.toLocaleString()} rows; ${D.audit.train.toLocaleString()} to train, ${D.audit.test} held back to test, 5-fold cross-validation). Lower error is better, but a model that is far better on training data than on new data is memorising.</p>
+ <div class="sl" style="margin-top:12px"><label for="gap">Largest overfit gap allowed</label><input id="gap" type="range" min="0.05" max="0.5" step="0.01" value="${S.gap}"><output>${pct(S.gap,0)}</output></div></div>
+ <div class="card"><h3>Cross-validated error (RMSE, log points) · bars in grey fail the overfit rule</h3>
+ ${hbars(ms.map(m=>({n:m.n,v:m.cv,m})),{w:680,label:180,unit:v=>fmt(v,3),color:(it)=>it.m===pick?'var(--hot)':(it.m.gap<=S.gap&&!it.m.n.startsWith('Naive')?'var(--accent)':'var(--bar)')})}</div>
+ <div class="row">
+ <div class="card"><h3>Full comparison</h3><div class="tw"><table><thead><tr><th>Model</th><th class="r">CV error</th><th class="r">Test error</th><th class="r">Test R²</th><th class="r">Overfit gap</th></tr></thead><tbody>
+ ${D.models.map(m=>`<tr ${m===pick?'style="font-weight:700;color:var(--hot)"':''}><td>${esc(m.n)}</td><td class="r">${fmt(m.cv,3)}</td><td class="r">${fmt(m.te,3)}</td><td class="r">${fmt(m.r2,3)}</td><td class="r">${pct(m.gap,0)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="card"><h3>Selected: ${pick?esc(pick.n):'none'}</h3>
+ ${pick?`<div class="kpis" style="margin-top:8px"><div class="kpi"><div class="l">Test R²</div><div class="b">${fmt(pick.r2,2)}</div></div><div class="kpi"><div class="l">CV error</div><div class="b">${fmt(pick.cv,2)}</div></div><div class="kpi"><div class="l">Overfit gap</div><div class="b">${pct(pick.gap,0)}</div></div></div>
+ <p style="margin-top:10px">Rule: lowest cross-validated error among models within the overfit limit. At 20% this is the tuned random forest; at 30% it becomes XGBoost.</p>`:'<p>No model meets this limit. Loosen it.</p>'}
+ <h3 style="margin-top:14px">What drives a supplier's sales (permutation importance)</h3>
+ ${hbars(D.fi.slice(0,8).map(f=>({n:f.n,v:f.v})),{w:520,label:170,unit:v=>fmt(v,2),color:(it,i)=>i<2?'var(--accent)':'var(--bar)'})}</div></div>
+ <div class="card"><h3>How we used the model</h3>
+ <div class="row" style="margin-top:8px">${D.eff.map(e=>`<div class="kpi"><div class="l">${esc(e.n)}</div><div class="b ${e.v>=0?'up':'dn'}">${e.v>=0?'+':''}${fmt(e.v,2)}</div></div>`).join('')}</div>
+ <ul class="tight" style="margin-top:12px"><li>Supplier size and market size explain the most. Big exporters win on scale, so Dubai Machines should not compete on price or volume.</li>
+ <li>After size and distance are held equal, being a UAE supplier adds about +0.35 log points, and distance subtracts. Nearness and service are the edge to sell.</li>
+ <li>The model describes past imports by all suppliers. It does not forecast Dubai Machines' own sales.</li></ul><p class="note" style="margin-top:8px">Effects are from the regularised linear model (ridge) fitted on the same data, so each can be read as a direction and size.</p></div>
+ ${nav(1)}</section>`};
+V.s3=()=>{const o=openness();const L=[...o.L].sort((a,b)=>b.op-a.op);
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>3 · How open is each market to a newcomer?</h2><span class="pill a">Weights are your judgement</span></div>
+ <p class="muted" style="margin-top:6px">Five signals measured from the import records, each scaled 0–1 across all 18 product lines. Set how much each matters.</p>
+ <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${SIG.map((s,i)=>`<div class="sl"><label for="w${i}">${s}</label><input id="w${i}" type="range" min="0" max="5" step="1" value="${S.w[i]}"><output>${S.w[i]}</output></div>`).join('')}</div></div>
+ <div class="row">
+ <div class="card"><h3>Country ranking: openness and size together</h3><div class="tw"><table><thead><tr><th>#</th><th>Country</th><th class="r">Openness</th><th class="r">Market a year</th><th>Most open line</th></tr></thead><tbody>
+ ${o.order.map(c=>`<tr><td>${c.rank}</td><td><b style="color:${MCOL[c.m]}">${MK[c.m]}</b></td><td class="r">${fmt(c.op,1)}</td><td class="r">${usd(c.size)}</td><td>${esc(c.best[0].p)} (${fmt(c.best[0].op,0)})</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:8px">Rank = average of the openness rank and the size rank. The top two go to the break-even test.</p></div>
+ <div class="card"><h3>Openness by product line, 0–100</h3>${hbars(L.map(l=>({n:MK[l.m].split(' ')[0]+' · '+l.p,v:l.op,m:l.m})),{w:560,label:220,max:100,unit:v=>fmt(v,0),color:it=>MCOL[it.m]})}</div></div>
+ ${nav(2)}</section>`};
+V.s4=()=>{const mx=manatex();const items=[];for(const m in mx){items.push({n:MK[m]+' · MANATEX',v:mx[m].base,m,base:1});items.push({n:MK[m]+' · corrected',v:mx[m].corr,m})}
+ const gap=mx.SAU.corr-mx.QAT.corr, gap0=mx.SAU.base-mx.QAT.base;
+ const T=[['ease','Ease of doing business','MANATEX follows World Bank Doing Business 2020, discontinued in 2021 after Saudi data were found altered. Correction: give all four the same value.'],
+ ['pol','Political and economic index','Scored 100 · 100 · 60 · 60. Correction: rescale within 60–100 by World Bank political stability 2024 (Saudi −0.02, Qatar +0.97, Kenya −1.26, Tanzania −0.37).'],
+ ['risk','Risk rating','Scored 21 · 21 · 7 · 7. Correction: rescale within 7–21 by average credit-rating notch (Saudi A+/Aa3, Qatar AA/Aa3, Kenya B/B−/B3, Tanzania B+).'],
+ ['inc','Income level','Scored 17.5 for both Gulf markets. Correction: rescale by log GDP per person 2025 (USD 34,537 · 72,525 · 2,363 · 1,319).'],
+ ['ta','Trade agreements (Kenya)','UAE–Kenya CEPA signed January 2025; Kenya’s parliament approved ratification in November 2025. Correction: Kenya 0 → 60.'],
+ ['cult','Cultural index (Saudi Arabia)','Saudi scored 4 of 40, below Kenya and Tanzania, despite shared Arabic and GCC ties. Correction: Saudi 4 → 8.']];
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>4 · Do the MANATEX scores survive live data?</h2><span class="pill a">Correction rules are illustrative</span></div>
+ <p class="muted" style="margin-top:6px">Each correction keeps MANATEX's own point range and only re-orders countries by checked data (31 October 2026). Switch them on or off.</p>
+ <div style="margin-top:8px">${T.map(([k,n,d])=>`<label class="tog" for="mx_${k}"><input type="checkbox" id="mx_${k}" ${S.mx[k]?'checked':''}><span style="display:block"><b>${n}</b><span>${d}</span></span></label>`).join('')}</div></div>
+ <div class="row"><div class="card"><h3>Average score out of 1,000</h3>${hbars(items,{w:600,label:190,min:0,unit:v=>fmt(v,1),max:700,color:it=>it.base?'var(--bar)':MCOL[it.m]})}</div>
+ <div class="card"><h3>Saudi Arabia minus Qatar</h3><div class="kpis" style="margin-top:8px"><div class="kpi"><div class="l">MANATEX as given</div><div class="b">${gap0>=0?'+':''}${fmt(gap0,1)}</div></div><div class="kpi"><div class="l">After corrections</div><div class="b ${gap>=0?'up':'dn'}">${gap>=0?'+':''}${fmt(gap,1)}</div></div></div>
+ <div class="${gap<0?'warnbox':'okbox'}" style="margin-top:12px">${gap<0?'With these corrections MANATEX would rank Qatar above Saudi Arabia. Our country choice does not rest on MANATEX; it rests on market size and break-even share (next step).':'Saudi Arabia stays ahead of Qatar in MANATEX with these corrections.'}</div>
+ <p class="note" style="margin-top:10px">Gulf against Africa does not flip under any combination: Kenya stays below ${fmt(Math.max(mx.KEN.corr,mx.TZA.corr)+0,0)}.</p></div></div>
+ ${nav(3)}</section>`};
+V.s5=()=>{const d=decide();const sh=d.short;const rows=d.be.per.filter(p=>sh.includes(p.m)).sort((a,b)=>a.share-b.share);
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>5 · Where does break-even need the smallest market share?</h2><span class="pill a">Costs are examples until Dubai Machines confirms</span></div>
+ <p class="muted" style="margin-top:6px">Defaults come from the earlier screen model: test cost USD 26–32k (MANATEX), price USD 505 to the installer and about USD 87 profit per unit. Replace them with real figures.</p>
+ <div class="controls" style="margin-top:12px">
+  <label class="c" for="be_cost">Test cost (USD)<input id="be_cost" type="number" min="1000" step="1000" value="${S.cost}"></label>
+  <label class="c" for="be_price">Price per unit (USD)<input id="be_price" type="number" min="1" step="5" value="${S.price}"></label>
+  <label class="c" for="be_con">Profit per unit (USD)<input id="be_con" type="number" min="1" step="1" value="${S.contrib}"></label></div>
+ <div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">Units to break even</div><div class="b">${isFinite(d.be.units)?fmt(d.be.units,0):'never'}</div></div><div class="kpi"><div class="l">Sales needed</div><div class="b">${usd(d.be.sales)}</div></div><div class="kpi"><div class="l">Shortlist from step 3</div><div class="b" style="font-size:18px">${sh.map(m=>MK[m]).join(' · ')}</div></div></div></div>
+ <div class="card"><h3>Share of each market needed to break even (shortlisted countries)</h3>
+ ${hbars(rows.map(r=>({n:MK[r.m].split(' ')[0]+' · '+r.p,v:r.share,m:r.m})),{w:640,label:220,unit:v=>pct(v,v<0.1?1:0),color:it=>MCOL[it.m],ref:0.05,refLabel:'5% = hard for a newcomer'})}
+ <div class="okbox" style="margin-top:12px"><b>${MK[d.final.m]}</b> is chosen: its most open line (${esc(d.final.best.p)}) needs ${pct(d.final.share,2)} of the market, against ${pct(d.alt.share,2)} for ${MK[d.alt.m]}'s most open line (${esc(d.alt.best.p)}).</div></div>
+ ${nav(4)}</section>`};
+V.s6=()=>{const ws=weighted();
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>6 · Four ways to enter, scored</h2><span class="pill a">Scores 1–5 and weights are judgement</span></div>
+ <p class="muted" style="margin-top:6px">Each score is tied to a checked fact where one exists: Saudi Arabia needs no local partner for private buyers; Qatar's agent must be exclusive; full foreign ownership of a Saudi trading company needs about USD 8m of capital (trade.gov).</p>
+ <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${CRIT.map((c,i)=>`<div class="sl"><label for="cw${i}">${c}</label><input id="cw${i}" type="range" min="0" max="50" step="5" value="${S.cw[i]}"><output>${S.cw[i]}</output></div>`).join('')}</div></div>
+ <div class="row"><div class="card"><h3>Scores</h3><div class="tw"><table><thead><tr><th>Criterion</th>${SCN.map(s=>`<th class="r">${s.k}</th>`).join('')}</tr></thead><tbody>
+ ${CRIT.map((c,i)=>`<tr><td>${c}</td>${BASE.map(r=>`<td class="r">${r[i]}</td>`).join('')}</tr>`).join('')}
+ <tr style="font-weight:700"><td>Weighted score</td>${ws.map(v=>`<td class="r">${fmt(v,2)}</td>`).join('')}</tr></tbody></table></div>
+ <p class="note" style="margin-top:8px">A scores at least as well as B on every criterion, so no weighting puts B ahead.</p></div>
+ <div class="card"><h3>Weighted score with your weights</h3>${hbars(SCN.map((s,i)=>({n:s.n,v:ws[i],i})),{w:560,label:250,max:5,unit:v=>fmt(v,2),color:(it)=>it.v===Math.max(...ws)?'var(--hot)':'var(--bar)'})}</div></div>
+ ${nav(5)}</section>`};
+V.s7=()=>{if(!S.sim)simulate();const sm=S.sim;
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>7 · What if competitors fight back?</h2><span class="pill a">Illustrative Monte Carlo</span></div>
+ <p class="muted" style="margin-top:6px">Each run decides at random which shocks happen, lowers the scores they hit, and picks the best route. ${S.randW?'Weights are also drawn at random each run, to test every weighting.':'Weights are fixed to your step-6 weights.'} ${sm.N.toLocaleString()} runs, fixed seed.</p>
+ <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">${SHOCKS.map((s,i)=>`<div class="sl"><label for="sh${i}"><b>${s.n}</b><br><span class="note">${s.d}</span></label><input id="sh${i}" type="range" min="0" max="1" step="0.05" value="${S.shocks[i]}"><output>${pct(S.shocks[i],0)}</output></div>`).join('')}</div>
+ <label class="tog" for="randw"><input type="checkbox" id="randw" ${S.randW?'checked':''}><span style="display:block"><b>Random weights each run</b><span>Off = use your weights from step 6.</span></span></label></div>
+ <div class="row"><div class="card"><h3>How often each route comes out best</h3>${hbars(SCN.map((s,i)=>({n:s.n,v:sm.win[i]})),{w:560,label:250,max:1,unit:v=>pct(v,1),color:(it)=>it.v===Math.max(...sm.win)?'var(--hot)':'var(--bar)'})}</div>
+ <div class="card"><h3>Score range across runs (10th · median · 90th percentile)</h3><div class="tw"><table><thead><tr><th>Route</th><th class="r">Low</th><th class="r">Median</th><th class="r">High</th></tr></thead><tbody>${SCN.map((s,i)=>`<tr><td>${s.n}</td>${sm.q[i].map(v=>`<td class="r">${fmt(v,2)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <h3 style="margin-top:14px">Route A still best when this shock hits</h3><div class="tw"><table><tbody>${SHOCKS.map((s,i)=>`<tr><td>${s.n}</td><td class="r">${sm.aIf[i]==null?'–':pct(sm.aIf[i],0)}</td></tr>`).join('')}</tbody></table></div></div></div>
+ ${nav(6)}</section>`};
+V.s12=()=>{const d=decide();const P=d.leads.flatMap(l=>(PARTNERS[l.hs]?.[d.final.m]||[]).map(p=>[l.p,p]));
+ const flags=[];
+ if(d.mxLead!==d.final.m)flags.push(`Corrected MANATEX scores favour ${MK[d.mxLead]}. Our choice rests on market size and break-even share instead.`);
+ if(d.final.share>0.05)flags.push(`Break-even needs ${pct(d.final.share,1)} of the market, which is hard for a newcomer. Check real costs.`);
+ if(d.scenP<0.6)flags.push(`The chosen route wins only ${pct(d.scenP,0)} of runs. The route choice is not robust under these shocks.`);
+ if(!d.pick)flags.push('No model passes the overfit limit, so the drivers in step 2 are not reliable.');
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>12 · Recommendation</h2><span class="pill v">Updates with every setting</span></div>
+ <p class="big" style="margin-top:10px">Test in ${MK[d.test.m]} (${HSN[d.test.hs].toLowerCase()}), scale in ${MK[d.final.m]} with ${d.leads.map(l=>l.p.toLowerCase()).join(' and ')}, through ${d.scen.n.split(' · ')[1].toLowerCase()}.</p>
+ <p class="muted" style="margin-top:8px">Test market = best entry odds from real new suppliers (step 9). Scale market = smallest break-even share (step 5).</p></div>
+ <div class="flow">${STEPS.slice(0,11).map((s,i)=>`<a href="#${s[0]}"><b>${i+1} · ${s[1]}</b><span>${[
+   `${D.audit.clean.toLocaleString()} rows, ${D.audit.suppliers} supplier countries`,
+   d.pick?`${d.pick.n}, R² ${fmt(d.pick.r2,2)}`:'no model passes',
+   `shortlist: ${d.short.map(m=>MK[m]).join(', ')}`,
+   `corrected leader: ${MK[d.mxLead]}`,
+   `${MK[d.final.m]} needs ${pct(d.final.share,2)}`,
+   `best at your weights: ${SCN[weighted().indexOf(Math.max(...weighted()))].k}`,
+   `${d.scen.k} first in ${pct(d.scenP,0)}`,
+   `forecast 2025–27, 1,000 paths`,
+   `best odds: ${MK[d.test.m]} · ${HSN[d.test.hs]}`,
+   `local sellers resell imports`,
+   (()=>{const r=riskScores();return `${r.filter(x=>x.band==='Critical').length} critical, ${r.filter(x=>x.band==='High').length} high risks`})()][i]}</span></a>`).join('')}</div>
+ <div class="row">
+ <div class="card"><h3>Partners to interview first</h3><div class="tw"><table><thead><tr><th>Line</th><th>Partner</th></tr></thead><tbody>${P.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:8px">None contacted yet. Found on public pages (report Step 17).</p></div>
+ <div class="card"><h3>Conditions that could change this</h3>${flags.length?flags.map(f=>`<div class="warnbox" style="margin-top:8px">${f}</div>`).join(''):'<div class="okbox">No warning at these settings.</div>'}
+ <ul class="tight" style="margin-top:12px"><li>Real landed costs and margins per product.</li><li>SABER certificate cost and time for the first models.</li><li>Confirmed delivery days from Dubai to Riyadh, Jeddah and Dammam.</li><li>Interviews with the shortlisted partners.</li></ul></div></div>
+ <div class="controls"><button class="btn ghost" id="reset">Reset all settings</button></div>
+ ${nav(11)}</section>`};
+
+V.s8=()=>{const f=D.fc.find(x=>x.m===S.fm&&x.hs===S.fh)||D.fc[0]; const ax=D.axp[f.m+f.hs]||[];
+ const yrs=[...f.ay,...f.fy]; const actual=[...f.av,...f.fy.map(()=>null)];
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>8 · Predicted inventory 2025–2027</h2><span class="pill v">Real data · backtested</span></div>
+ <p class="muted" style="margin-top:6px">Each market total is forecast first, then every supplier's share of it. Models were tested on years they had not seen; the 90% band re-samples their real errors (1,000 paths).</p>
+ <div class="controls" style="margin-top:12px"><label class="c" for="fm">Market<select id="fm">${Object.entries(MK).map(([k,v])=>`<option value="${k}" ${k===S.fm?'selected':''}>${v}</option>`).join('')}</select></label>
+ <label class="c" for="fh">Product line<select id="fh">${D.fc.filter(x=>x.m===S.fm).map(x=>`<option value="${x.hs}" ${x.hs===f.hs?'selected':''}>${HSN[x.hs]}</option>`).join('')}</select></label></div></div>
+ <div class="kpis"><div class="kpi"><div class="l">2024 actual</div><div class="b">${usd(f.av.at(-1))}</div></div><div class="kpi"><div class="l">2027 forecast</div><div class="b">${usd(f.fp.at(-1))}</div></div>
+ <div class="kpi"><div class="l">2027 90% band</div><div class="b" style="font-size:18px">${usd(f.lo.at(-1))} – ${usd(f.hi.at(-1))}</div></div><div class="kpi"><div class="l">Chance 2027 beats 2024</div><div class="b">${pct(f.pg,0)}</div></div></div>
+ <div class="row"><div class="card"><h3>Imports, USD m: actual and forecast</h3>${fanChart(f)}
+ <div class="tw"><table><thead><tr><th>Year</th>${f.fy.map(y=>`<th class="r">${y}</th>`).join('')}</tr></thead><tbody><tr><td>Forecast</td>${f.fp.map(v=>`<td class="r">${fmt(v,1)}</td>`).join('')}</tr><tr><td>Low (5%)</td>${f.lo.map(v=>`<td class="r">${fmt(v,1)}</td>`).join('')}</tr><tr><td>High (95%)</td>${f.hi.map(v=>`<td class="r">${fmt(v,1)}</td>`).join('')}</tr></tbody></table></div></div>
+ <div class="card"><h3>Top suppliers: ABC–XYZ class, actual → predicted</h3><div class="tw"><table><thead><tr><th>Supplier</th><th>Actual</th><th>Predicted</th><th class="r">Share now</th><th class="r">Share 2025–27</th></tr></thead><tbody>
+ ${ax.map(r=>`<tr><td>${esc(r[0])}</td><td><span class="chip ${r[1]}">${r[1]}</span></td><td><span class="chip ${r[2]}">${r[2]}</span></td><td class="r">${pct(r[3],1)}</td><td class="r">${pct(r[4],1)}</td></tr>`).join('')}</tbody></table></div></div></div>
+ <div class="row"><div class="card"><h3>Market-total models (median % error)</h3>${hbars(D.bt.tot.map(r=>({n:r[0],v:r[1]})),{w:520,label:170,unit:v=>pct(v,0),color:(it,i)=>i===0?'var(--hot)':'var(--bar)'})}</div>
+ <div class="card"><h3>Supplier-share models (weighted error, pts · overfit gap)</h3><div class="tw"><table><tbody>${D.bt.sh.map((r,i)=>`<tr ${r[0].startsWith('Mean')?'style="font-weight:700;color:var(--hot)"':''}><td>${esc(r[0])}</td><td class="r">${fmt(r[1],1)}</td><td class="r">${pct(r[2],0)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:8px">Gradient boosting had the lowest error but memorised the training years (41% gap), so the simple 3-year average was chosen.</p></div></div>
+ ${nav(7)}</section>`};
+V.s9=()=>{if(!S.es)entrySim(); const es=S.es; const top=es.slice(0,12);
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>9 · Entry price simulation from real new suppliers</h2><span class="pill v">Real entrants · 5,000 draws</span></div>
+ <p class="muted" style="margin-top:6px">${D.nw.length} real suppliers entered these markets in 2020–24 with first-year sales ≥ USD ${fmt(D.reg.floor,0)} (Qatar's reporting floor). Each draw re-samples one real entrant at your price tier, rescales it to the 2026 forecast market, and applies real year-2/3 follow-on sales.</p>
+ <div class="controls" style="margin-top:12px"><label class="c" for="tier">Entry price vs market median<select id="tier"><option value="B" ${S.tier==='B'?'selected':''}>Below (&lt;0.67×)</option><option value="N" ${S.tier==='N'?'selected':''}>Near (0.67–1.5×)</option><option value="A" ${S.tier==='A'?'selected':''}>Above (&gt;1.5×)</option></select></label>
+ <label class="c" for="thr">3-year sales yardstick (USD)<input id="thr" type="number" step="1000" value="${S.thr}"></label></div>
+ <div class="kpis" style="margin-top:12px"><div class="kpi"><div class="l">Markets differ (p)</div><div class="b">${fmt(D.reg.market_p,3)}</div></div><div class="kpi"><div class="l">Entry price matters (p)</div><div class="b">${fmt(D.reg.price_p,2)}</div></div><div class="kpi"><div class="l">Models that beat the average</div><div class="b">${D.bt.nc.filter(r=>r[2]>0).length} of ${D.bt.nc.length}</div></div></div></div>
+ <div class="card"><h3>Entry odds = P(reach yardstick in 3 years) × P(market grows 2024→27)</h3>
+ ${hbars(top.map(r=>({n:MK[r.m].split(' ')[0]+' · '+HSN[r.hs],v:r.odds,m:r.m})),{w:680,label:230,max:Math.max(.05,top[0].odds*1.15),unit:v=>pct(v,0),color:it=>MCOL[it.m]})}</div>
+ <div class="card"><h3>Detail</h3><div class="tw"><table><thead><tr><th>Market · product</th><th class="r">Reach yardstick</th><th class="r">Market grows</th><th class="r">Entry odds</th><th class="r">Median year-1 sales</th><th class="r">90th pct</th><th>Entrant pool</th></tr></thead><tbody>
+ ${es.map(r=>`<tr><td>${MK[r.m]} · ${HSN[r.hs]}</td><td class="r">${pct(r.p,0)}</td><td class="r">${pct(r.pg,0)}</td><td class="r"><b>${pct(r.odds,0)}</b></td><td class="r">${usd(r.med/1e6)}</td><td class="r">${usd(r.p90/1e6)}</td><td>${r.pool} ${r.own?'(same market)':'(all markets)'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note" style="margin-top:8px">Products inside one market differ only by forecast growth: entrant results cannot be split by product. USD 168,670 = 334 units × USD 505 from the earlier cost model.</p></div>
+ ${nav(8)}</section>`};
+V.s10=()=>{const L=D.local; const grp=p=>L.stores.filter(r=>r[1]===p);
+ const tbl=rows=>`<div class="tw"><table><thead><tr><th>Country · seller</th><th class="r">Listings</th><th class="r">Known brands</th><th class="r">Median USD</th><th class="r">Middle half USD</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]==='SA'?'Saudi':'Qatar'} · ${esc(r[2])}</td><td class="r">${r[4]}</td><td class="r">${r[5]==null?'–':pct(r[5],0)}</td><td class="r">${fmt(r[6],0)}</td><td class="r">${fmt(r[7],0)}–${fmt(r[8],0)}</td></tr>`).join('')}</tbody></table></div>`;
+ return `<section class="step">
+ <div class="card"><div class="head"><h2>10 · Local suppliers</h2><span class="pill v">Live listings 1 Nov 2026 · Comtrade</span></div>
+ <p class="muted" style="margin-top:6px">Local sellers resell imports: Saudi exports of these goods are 95–100% re-exports. Listing counts show range, not sales; no local seller publishes unit sales.</p>
+ <div class="tw" style="margin-top:10px"><table><thead><tr><th>Saudi 2024</th><th class="r">Exports USD m</th><th class="r">Re-export share</th><th class="r">Re-exports / imports</th></tr></thead><tbody>${L.supply.map(r=>`<tr><td>${esc(r[0])}</td><td class="r">${fmt(r[2],2)}</td><td class="r">${pct(r[3],0)}</td><td class="r">${pct(r[4],1)}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="row"><div class="card"><h3>Projectors</h3>${tbl(grp('Projectors'))}</div><div class="card"><h3>Projector screens</h3>${tbl(grp('Projector screens'))}<p class="note" style="margin-top:8px">Jarir carries only Legamaster (USD 160–426); one cross-border seller, KEMNGO, holds 86% of Amazon.sa screen listings.</p></div></div>
+ <div class="row"><div class="card"><h3>Paper shredders</h3>${tbl(grp('Paper shredders'))}</div>
+ <div class="card"><h3>Plastic shredders (B2B)</h3><div class="tw"><table><thead><tr><th>Company</th><th>Role</th><th>Based</th></tr></thead><tbody>${L.plastic.filter(r=>r[4]!=='EXCLUDED').map(r=>`<tr><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('')}</tbody></table></div></div></div>
+ ${nav(9)}</section>`};
+
+/* ---------- plain-English layer ---------- */
+const EX={
+ s1:()=>{const l=D.lines.find(x=>x.m===S.mkt&&x.hs===S.hs)||D.lines[0];return ['Who already sells these products into each country, and how much?',
+   `${MK[l.m]} buys about ${usd(l.size)} of ${l.p.toLowerCase()} from abroad each year. The biggest seller is ${esc(l.top1)}, with ${pct(l.top1s,0)} of it.`,
+   'Pick a country and product. In the rival table, “AX” means a big, steady seller that is hard to beat; “AZ” means big but up-and-down, which leaves an opening.']},
+ s2:()=>{const p=modelPick();return ['Can we predict how much a seller sells, and which method can we trust?',
+   p?`We tried 12 methods. The most reliable is ${p.n}, which explains ${pct(p.r2,0)} of the ups and downs. The lesson: big sellers win, so Dubai Machines must sell nearness and service, not size.`:'No method passes at this strictness. Move the slider right a little.',
+   'The slider sets how strict we are with methods that memorise the past instead of learning from it. Further left is stricter and safer.']},
+ s3:()=>{const o=openness();const b=[...o.L].sort((a,b)=>b.op-a.op).slice(0,2);return ['Where is it easiest for a new seller to get in?',
+   `The most open are ${b.map(x=>MK[x.m]+' '+x.p.toLowerCase()).join(' and ')}: growing, with no single seller in control.`,
+   'Each slider says how much a signal matters to you. Move one and the ranking reorders.']},
+ s4:()=>{const d=decide();return ['Were the earlier MANATEX country scores right?',
+   `Eight of nine MANATEX factors did not match today’s public data. Corrected, ${MK[d.mxLead]} comes out on top.`,
+   'Untick a correction to see how much that one change moves the scores.']},
+ s5:()=>{const d=decide();return ['To cover the cost of trying, how much must we sell, and is that a small or big slice of the market?',
+   `${MK[d.final.m]} needs only ${pct(d.final.share,2)} of its most open market, the smallest slice of any country. That is why it is where we grow.`,
+   'Type Dubai Machines’ real cost, price and profit per unit. The numbers shown are examples.']},
+ s6:()=>{const d=decide();return ['What is the best way in: partners, one distributor, our own company, or Qatar first?',
+   `“${d.scen.n.split(' · ')[1]}” scores best on the things that matter most.`,
+   'Move the sliders to say what matters most to you, for example low cost or speed.']},
+ s7:()=>{const d=decide();return ['What happens if competitors cut prices or block our partners?',
+   `We imagined ${S.sim.N.toLocaleString()} different futures with rivals fighting back. “${d.scen.n.split(' · ')[1]}” still came first in ${pct(d.scenP,0)} of them.`,
+   'Make a threat more likely and see whether the winner changes.']},
+ s8:()=>['Will these markets grow over the next three years?',
+   'Probably not by much. The line is our best guess; the shaded band is the realistic range. Bands are wide, so the plan must work even if the market stays flat.',
+   'Choose a country and product to see its forecast.'],
+ s9:()=>{const d=decide();return ['When a new seller really entered these markets, how did it do, and what are our chances?',
+   `We studied 106 real newcomers. The best chance is ${MK[d.test.m]} ${HSN[d.test.hs].toLowerCase()}: ${pct(d.test.odds,0)}. Chances are low everywhere, so start small and cheap.`,
+   'Change the price level: pricing close to the usual market price did best.']},
+ s10:()=>['Who sells these products locally today, and at what price?',
+   'Nobody makes them locally: shops resell imports. Jarir sells known brands; Amazon and Noon are full of cheap unbranded items. Our rivals are the brand distributors.',
+   'Compare the price ranges with what Dubai Machines would charge. See the box at the bottom for why we chose industrial over paper shredders.'],
+ s11:()=>{const rs=riskScores();const t=rs[0];return ['What could go wrong, how likely is it, and how bad would it be?',
+   `Biggest risk: ${t.n.toLowerCase()} (likelihood ${t.L} × impact ${t.I} = ${t.sc}). ${rs.filter(r=>r.sc>=10).length} of ${rs.length} risks score high or critical, so the plan starts as a small test with a stop rule.`,
+   'Change a likelihood or impact in the full register. Raising a shock’s chance in step 7 also raises its likelihood here.']},
+ s12:()=>{const d=decide();return ['So what should Dubai Machines do?',
+   `Try first in ${MK[d.test.m]} with ${HSN[d.test.hs].toLowerCase()}, then grow in ${MK[d.final.m]} with ${d.leads.map(l=>l.p.toLowerCase()).join(' and ')}, selling through local partners.`,
+   'Change settings in any step and this answer updates. “Reset” goes back to our defaults.']}};
+function plainBox(id){if(!EX[id])return '';const [q,a,tr]=EX[id]();
+ return `<div class="plain" role="note"><div><h4>The question</h4><p>${q}</p></div><div class="ans"><h4>What we found</h4><p>${a}</p></div><div><h4>Try this</h4><p>${tr}</p></div></div>`}
+const SHRED=`<div class="card"><div class="head"><h3>Why industrial shredders over paper shredders?</h3><span class="pill v">UN Comtrade · live listings</span></div>
+ <div class="tw" style="margin-top:8px"><table><thead><tr><th>Saudi Arabia</th><th>Industrial shredders</th><th>Office machines (paper shredders + banknote counters)</th></tr></thead><tbody>
+ <tr><td>Imports 2022 → 2024</td><td class="up">USD 41.6m → 59.9m → 68.1m, rising</td><td class="dn">USD 89.4m → 75.2m → 36.7m, falling</td></tr>
+ <tr><td>Biggest seller</td><td>China, 17%: nobody dominates</td><td>India, 41% (mostly banknote counters)</td></tr>
+ <tr><td>Who buys</td><td>Named recyclers buy direct (Napco, Al Qaryan, SPGS, Bariq)</td><td>Shops; 93% of Amazon.sa listings unbranded</td></tr>
+ <tr><td>Does nearness to Dubai help?</td><td>Yes: uptime, spare parts, service visits</td><td>Little: a USD 286 shredder ships from anywhere</td></tr>
+ <tr><td>Newcomer chance (step 9)</td><td>Saudi 7%, Qatar 12%</td><td>Saudi 13%, Qatar 20% (but the figure mostly reflects banknote counters)</td></tr></tbody></table></div>
+ <div class="okbox" style="margin-top:10px"><b>Our call:</b> industrial shredders sold direct to recyclers; paper shredders as an add-on through the same office and installer partners. This is a judgement: the newcomer chances point the other way. Switch if recyclers show no interest within 90 days, or if Dubai Machines’ real margins favour paper shredders.</div></div>`;
+V.s0=()=>{const d=decide();return `<section class="step">
+ <div class="card"><div class="head"><h2>Start here: the story in one page</h2><span class="pill v">Updates with every setting</span></div>
+ <p class="muted" style="margin-top:6px">Dubai Machines has never sold in Saudi Arabia or Qatar. We used real trade records and shop prices to work out where it should start, what to sell, and how.</p></div>
+ <div class="card" style="background:var(--navy);color:#fff;border-color:var(--navy)"><h3 style="color:#9FC3CF">Our answer</h3>
+ <p class="big" style="color:#fff;margin-top:6px;max-width:none">Try first in ${MK[d.test.m]}. Grow in ${MK[d.final.m]}.</p>
+ <p style="margin-top:8px;color:#C9DCE3;max-width:none">Sell ${d.leads.map(l=>l.p.toLowerCase()).join(' and ')} through local partners, priced close to the usual market price.</p></div>
+ <div class="card"><h3>How we got there, in four parts</h3><div class="story" style="margin-top:10px">
+  <div><b>1 · Look at the rivals</b>Who sells what, at what price (steps 1–2).<br><a href="#s1">Open step 1 →</a></div>
+  <div><b>2 · Pick the country</b>Where newcomers get in, and how little we must sell to cover costs (steps 3–5).<br><a href="#s3">Open step 3 →</a></div>
+  <div><b>3 · Pick the way in</b>Four ways to enter, tested against rivals fighting back (steps 6–7).<br><a href="#s6">Open step 6 →</a></div>
+  <div><b>4 · Check with real cases</b>Market forecasts, 106 real newcomers, today’s shop shelves, and a risk register (steps 8–11).<br><a href="#s8">Open step 8 →</a></div></div></div>
+ <div class="row"><div class="card"><h3>How to use this</h3><ul class="tight" style="margin-top:8px"><li>Each step opens with three boxes: the question, what we found, and something to try.</li><li>Change any setting; the answer bar at the top updates.</li><li><span class="pill v">Teal label</span> = real data. <span class="pill a">Orange label</span> = our assumption or an example.</li><li>“Full detail” (top right) shows every table and note.</li></ul></div>
+ <div class="card"><h3>Words used</h3><dl class="gl" style="margin-top:8px">
+  <dt>Imports</dt><dd>What a country buys from abroad, from customs records.</dd>
+  <dt>Break-even</dt><dd>Sales needed to cover the cost of trying.</dd>
+  <dt>ABC–XYZ</dt><dd>A = biggest sellers; X = steady, Z = up-and-down.</dd>
+  <dt>Overfitting</dt><dd>A method that memorises the past and predicts badly.</dd>
+  <dt>Simulation</dt><dd>Replaying thousands of possible futures to see how often a plan works.</dd>
+  <dt>Risk score</dt><dd>Likelihood (1–5) × impact (1–5); 15 or more is critical.</dd>
+  <dt>Re-export</dt><dd>Goods imported, then sold on abroad: a sign nothing is made locally.</dd></dl></div></div>
+ <div class="stepnav"><span></span><a class="btn" href="#s1">Start with step 1 →</a></div></section>`};
+function simplify(id,main){const sec=main.querySelector('section.step');if(!sec)return;
+ if(id!=='s0')sec.prepend(el(plainBox(id)));
+ if(id!=='s0'&&S.simple){const h=sec.querySelector('h2');if(h)h.textContent=(STEPS.findIndex(s=>s[0]===id)+1)+' · '+PLAIN[id]}
+ if(id==='s10'){const nv=sec.querySelector('.stepnav');nv.before(el(SHRED))}
+ if(!S.simple||id==='s10')return;
+ sec.querySelectorAll('.tw').forEach(tw=>{if(tw.closest('details'))return;const dd=document.createElement('details');dd.className='more';dd.innerHTML='<summary>Show the detailed table</summary>';tw.before(dd);dd.appendChild(tw)})}
+function setMode(simple){S.simple=simple;try{localStorage.setItem('dm_view',simple?'simple':'full')}catch(e){}route()}
+function bind(id){const $=s=>document.getElementById(s);const re=()=>{S.sim=null;draw(id,true)};
+ if(id==='s1'){$('mk').onchange=e=>{S.mkt=e.target.value;draw(id,true)};$('pr').onchange=e=>{S.hs=e.target.value;draw(id,true)}}
+ if(id==='s2'){$('gap').oninput=e=>{S.gap=+e.target.value;draw(id,true)}}
+ if(id==='s3'){S.w.forEach((_,i)=>$('w'+i).oninput=e=>{S.w[i]=+e.target.value;draw(id,true)})}
+ if(id==='s4'){Object.keys(S.mx).forEach(k=>$('mx_'+k).onchange=e=>{S.mx[k]=e.target.checked;draw(id,true)})}
+ if(id==='s5'){[['be_cost','cost'],['be_price','price'],['be_con','contrib']].forEach(([a,b])=>$(a).onchange=e=>{const v=+e.target.value;if(v>0){S[b]=v;draw(id,true)}})}
+ if(id==='s6'){S.cw.forEach((_,i)=>$('cw'+i).oninput=e=>{S.cw[i]=+e.target.value;re()})}
+ if(id==='s7'){S.shocks.forEach((_,i)=>$('sh'+i).onchange=e=>{S.shocks[i]=+e.target.value;re()});S.shocks.forEach((_,i)=>$('sh'+i).oninput=e=>{e.target.nextElementSibling.textContent=pct(+e.target.value,0)});$('randw').onchange=e=>{S.randW=e.target.checked;re()}}
+ if(id==='s12'){$('reset').onclick=()=>{Object.assign(S,{risk:{L:{},I:{}},gap:.2,w:[1,1,1,1,1],mx:{ease:true,pol:true,risk:true,inc:true,ta:true,cult:true},cost:29000,price:505,contrib:87,cw:[25,25,20,15,15],randW:true,shocks:[0.5,0.4,0.3,0.3,0.2,0.3],sim:null,tier:'N',thr:168670,es:null});draw(id,true)}}
+ if(id==='s11'){riskScores().forEach(r=>{$('rl_'+r.id).onchange=e=>{S.risk.L[r.id]=+e.target.value;draw(id,true)};$('ri_'+r.id).onchange=e=>{S.risk.I[r.id]=+e.target.value;draw(id,true)}});$('riskreset').onclick=()=>{S.risk={L:{},I:{}};draw(id,true)}}
+ if(id==='s8'){$('fm').onchange=e=>{S.fm=e.target.value;draw(id,true)};$('fh').onchange=e=>{S.fh=e.target.value;draw(id,true)}}
+ if(id==='s9'){$('tier').onchange=e=>{S.tier=e.target.value;S.es=null;draw(id,true)};$('thr').onchange=e=>{const v=+e.target.value;if(v>0){S.thr=v;S.es=null;draw(id,true)}}}
+}
+function draw(id,keep){const main=document.getElementById('main');const f=document.activeElement?.id;
+ main.innerHTML=V[id]();simplify(id,main);document.body.classList.toggle('simple',S.simple);
+ document.getElementById('m_simple').setAttribute('aria-pressed',S.simple);document.getElementById('m_full').setAttribute('aria-pressed',!S.simple);
+ renderRail(id);renderVerdict();bind(id);
+ if(keep&&f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});else window.scrollTo({top:0})}
+function route(){const h=(location.hash||'#s0').slice(1);draw(V[h]?h:'s0')}
+document.getElementById('m_simple').onclick=()=>setMode(true);document.getElementById('m_full').onclick=()=>setMode(false);
+addEventListener('hashchange',route);route();
+</script>
+
+</body></html>

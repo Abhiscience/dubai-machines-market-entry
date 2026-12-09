@@ -1,0 +1,31 @@
+Variable,Role,Type,Reason
+y,Dependent Y,continuous,"log(1+import value USD) of a supplier into a market, product group, year"
+luv,Independent X,continuous,log unit value (USD/kg): price positioning of that supplier (Porter: price competition)
+log_distance,Independent X,continuous,"CAGE geographic distance supplier to market (km, log)"
+sup_log_gdp,Independent X,continuous,"supplier economy size (WDI, log)"
+sup_log_gdppc,Independent X,continuous,"supplier income / technology level (WDI, log)"
+sup_lpi,Independent X,continuous,supplier logistics performance (WDI LPI)
+gdppc_gap,Independent X,continuous,CAGE economic distance (|log GDP per capita gap|)
+gcc_pair,Independent X,binary,CAGE administrative: both in GCC customs union
+eac_pair,Independent X,binary,CAGE administrative: both in East African Community
+arab_pair,Independent X,binary,CAGE cultural: both Arab League (language)
+same_subregion,Independent X,binary,CAGE geographic: same UN sub-region
+is_china,Independent X,binary,Porter: dominant low-cost rival flag
+is_uae,Independent X,binary,Dubai re-export / home-base flag
+year,Independent X,continuous,time trend
+mkt_political_economic,Independent X,binary,PESTEL proxy from MANATEX market study (political_economic)
+mkt_income,Independent X,binary,PESTEL proxy from MANATEX market study (income)
+mkt_cultural,Independent X,binary,PESTEL proxy from MANATEX market study (cultural)
+mkt_regulatory,Independent X,continuous,PESTEL proxy from MANATEX market study (regulatory)
+mkt_ease_business,Independent X,continuous,PESTEL proxy from MANATEX market study (ease_business)
+mkt_entry_friction,Independent X,continuous,PESTEL proxy from MANATEX market study (entry_friction)
+mkt_existing_demand,Independent X,continuous,PESTEL proxy from MANATEX market study (existing_demand)
+mkt_trade_agreements,Independent X,binary,PESTEL proxy from MANATEX market study (trade_agreements)
+mkt_risk,Independent X,binary,PESTEL proxy from MANATEX market study (risk)
+mkt_inflation,Independent X,continuous,PESTEL proxy from MANATEX market study (inflation)
+mkt_size_score,Independent X,continuous,PESTEL proxy from MANATEX market study (size_score)
+hs,Independent X,categorical,product group (categorical)
+market,Independent X,categorical,importing country (categorical)
+value,Excluded,-,leakage: Y is its log
+iso3,Excluded,-,identifier
+kg / qty,Excluded,-,leakage: volume x price = value

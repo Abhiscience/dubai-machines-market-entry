@@ -1,0 +1,13 @@
+country,company,role,based,evidence,source_url,verified
+SA,Maxin India Machinery Manufacturers,Foreign maker selling direct (Hodis 1000 handles plastic film and bags),India; lists a Riyadh address,Saudi page lists shredder range; no dealer named; Indian phone numbers,https://www.maxinindiashredder.com/riyadh,company's own page
+SA,H.R. Plastic Industries,Foreign maker of plastic recycling lines incl. two-shaft shredder,India (Ahmedabad); no Saudi office,Claims service in Riyadh Jeddah Dammam; Indian contacts only,https://hrplastic.co.in/plastic-recycling-machine-in-saudi-arabia/,company's own page
+SA,Advance Hydrau Tech,Foreign maker selling direct (metal shredders and balers),India (New Delhi); no Saudi office,Targets Jeddah Riyadh Dammam,https://www.advancehydrautech.com/globals/presence/saudi-arabia,company's own page
+SA,"San Lan 'Top 10' list (ART, JIS, DWS, ...)",Claimed Saudi shredder suppliers,Unverified,Published by a Chinese competitor; no sources; names could not be verified,https://www.san-lan.com/faq/top-10-single-shaft-shredder-suppliers-in-saudi-arabia.html,EXCLUDED
+SA,Napco National,Buyer: plastic recycler (sort wash granulate),Dammam HQ; plants Riyadh Dammam Jeddah,5000 t/yr (ENF directory); own balers and granulating,https://www.napconational.com/plastics-recycling/,company page + ENF
+SA,Al Qaryan Group,Buyer: scrap and plastic recycler,Dammam; Saudi and UAE,PE/PP granules 10000 t/yr (ENF),https://enfplastic.com/directory/plant/Saudi-Arabia,ENF directory
+SA,SPGS,Buyer: plastic recycler,Saudi Arabia,Waste plastic to granules 100000 t/yr (ENF),https://enfplastic.com/directory/plant/Saudi-Arabia,ENF directory
+SA,Creative Recycling World (Bariq),Buyer: PET recycler,Jeddah,Plant operational Feb 2026,https://petpla.net/2026/02/12/bariq-expands-into-saudi-arabia-with-pet-recycling-facility-in-jeddah/,news
+SA,"13 further recyclers (Arabian Ladina, Rawatim, Techno-Plast, Nova Plast, Eastern Horse, ...)",Buyers: plastic recyclers,Saudi Arabia,Listed with materials; capacity not shown,https://enfplastic.com/directory/plant/Saudi-Arabia,ENF directory
+QA,Doha Plastics,Buyer: plastic recycler (10 polymers),Qatar; 200 staff,Granules and flakes,https://www.enfplastic.com/directory/plant/Qatar,ENF directory
+QA,"Al Haya Enviro, Al Safa Plastic Factory, Global Focus Plastic, Plastic Waste Recycling Factory",Buyers: plastic recyclers,Qatar,HDPE LDPE PET PP granules and flakes,https://www.enfplastic.com/directory/plant/Qatar,ENF directory
+QA,UAE-based supplier (customs record),Seller: entered Qatar industrial shredders 2024,UAE,USD 1.41m = 11% of Qatar imports of the customs group in its first year,UN Comtrade,customs data

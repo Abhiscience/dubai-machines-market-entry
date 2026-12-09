@@ -1,0 +1,12 @@
+country,product,tier,listings,brands,median_usd
+QA,Paper shredders,Mid,7,"Atlas, Fellowes, HP",343.13186813186815
+QA,Paper shredders,Premium,5,HP,686.5384615384615
+QA,Projectors,Budget,66,"AOC, Byintek, Denx, HP, Magcubic, Neo, Philips, Salange, Smartbarry, Wanbo",88.75412087912088
+QA,Projectors,Mid,52,"Anker (Nebula), Asus, BenQ, Epson, Kodak, Optoma, Philips, Salange, Samsung, Wanbo, XGIMI, Xiaomi, Yaber",657.2967032967033
+QA,Projectors,Premium,17,"AWOL, Anker (Nebula), BenQ, Epson, Formovie, Hisense, Optoma, ViewSonic, XGIMI",2442.164835164835
+SA,Paper shredders,Budget,18,"Aurora, Bonsaii, Comix, Deli, Fellowes, Rexel",100.19733333333333
+SA,Paper shredders,Mid,20,"Aurora, Bonsaii, Comix, Fellowes, Geha, Rexel, Royal",285.908
+SA,Paper shredders,Premium,9,"Aurora, Dahle, Fellowes, Geha, N&R",652.2666666666667
+SA,Projectors,Budget,33,"AAO, AOC, Acer, Byintek, Coolhawk, Denx, HP, Kodak, Magcubic, Salange, ViewSonic, Wanbo, Xiaomi",111.352
+SA,Projectors,Mid,35,"Acer, Anker (Nebula), BenQ, Byintek, Epson, Kodak, Promate, Samsung, ViewSonic, Wanbo",588.8026666666667
+SA,Projectors,Premium,15,"Anker (Nebula), BenQ, Byintek, Dangbei, Epson, Samsung, XGIMI",2986.4

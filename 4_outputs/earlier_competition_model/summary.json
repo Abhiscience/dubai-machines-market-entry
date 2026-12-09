@@ -1,0 +1,113 @@
+{
+ "audit": {
+  "raw_rows": 2673,
+  "raw_cols": 8,
+  "years": [
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024
+  ],
+  "duplicates": 0,
+  "missing": {
+   "market": 0,
+   "hs": 0,
+   "year": 0,
+   "iso3": 0,
+   "value": 0,
+   "netwgt": 0,
+   "reported": 0,
+   "src": 0
+  },
+  "partner_aggregate_or_reimport_rows_dropped": 21,
+  "zero_or_negative_value_rows_dropped": 1,
+  "rows_missing_weight": 333,
+  "uv_outliers_capped": 50,
+  "clean_rows": 2546,
+  "suppliers": 126,
+  "coverage": {
+   "847290": {
+    "KEN": 6,
+    "QAT": 6,
+    "SAU": 6,
+    "TZA": 0
+   },
+   "847982": {
+    "KEN": 6,
+    "QAT": 6,
+    "SAU": 6,
+    "TZA": 0
+   },
+   "852859": {
+    "KEN": 6,
+    "QAT": 6,
+    "SAU": 6,
+    "TZA": 6
+   },
+   "852862": {
+    "KEN": 6,
+    "QAT": 5,
+    "SAU": 4,
+    "TZA": 6
+   },
+   "901060": {
+    "KEN": 6,
+    "QAT": 6,
+    "SAU": 6,
+    "TZA": 6
+   }
+  },
+  "reported_share": 0.8837391987431265
+ },
+ "anova": {
+  "hs": {
+   "F": 47.239409122742245,
+   "p": 2.3520151499191967e-38
+  },
+  "market": {
+   "F": 298.9253307096049,
+   "p": 3.327048721190118e-166
+  }
+ },
+ "best_model": "Random Forest (tuned)",
+ "top_tuned": [
+  "XGBoost",
+  "Random Forest",
+  "Gradient Boosting"
+ ],
+ "resid_q10_q90": [
+  -2.2630548458848,
+  2.057194969494577
+ ],
+ "n_rows": 2546,
+ "train": 2036,
+ "test": 510,
+ "features_used": [
+  "luv",
+  "log_distance",
+  "sup_log_gdp",
+  "sup_log_gdppc",
+  "sup_lpi",
+  "gdppc_gap",
+  "gcc_pair",
+  "eac_pair",
+  "arab_pair",
+  "same_subregion",
+  "is_china",
+  "is_uae",
+  "year",
+  "mkt_regulatory",
+  "mkt_size_score",
+  "hs",
+  "market"
+ ],
+ "assumed": {
+  "supplier": "United Arab Emirates (Dubai Machines exporting from Dubai)",
+  "year": 2024,
+  "unit value tiers": "20th / 50th / 80th percentile of observed unit values in that market x product",
+  "all other inputs": "UAE actual WDI, LPI, distance, GCC/Arab League membership; MANATEX scores of that market"
+ },
+ "log": []
+}

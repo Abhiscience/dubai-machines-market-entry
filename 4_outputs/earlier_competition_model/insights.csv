@@ -1,0 +1,97 @@
+market,framework,item,text
+SAU,SWOT,Strength,Distance from the UAE 982 km; GCC customs union and Arab League ties
+SAU,SWOT,Weakness,UAE supplies only 0.7% of imports across the five groups; China supplies 38%
+SAU,SWOT,Opportunity,"Fastest-growing group: projectors at 51% a year; least concentrated: industrial shredders (HHI 0.09, 65 supplier countries)"
+SAU,SWOT,Threat,"Most concentrated: displays & signage, where CHN holds 73%; total imports change -4.6% a year"
+SAU,Porter (screens),Rivalry,54 supplier countries; score 3.5/5
+SAU,Porter (screens),Dominant rival,CHN holds 71%; score 4.5/5
+SAU,Porter (screens),Buyer power,unit-value spread 2.10 (p75-p25 over median); score 3.5/5
+SAU,Porter (screens),Cheap substitutes,"budget tier 54% of value, changed 612% early vs late years; score 3.5/5"
+SAU,Porter (screens),New entrants,29% of recent suppliers are new; score 2.5/5
+SAU,CAGE (from UAE),Cultural,Arab League member: same language
+SAU,CAGE (from UAE),Administrative,GCC customs union: yes; MANATEX trade agreements 60/60
+SAU,CAGE (from UAE),Geographic,982 km
+SAU,CAGE (from UAE),Economic,"GDP per person USD 36,157; income gap to UAE 0.32 log points"
+SAU,PESTEL,Political / economic,MANATEX political-economic 100/100; inflation score 16.4
+SAU,PESTEL,Social,MANATEX cultural index 4/40
+SAU,PESTEL,Technological,World Bank logistics index 3.4
+SAU,PESTEL,Legal,MANATEX regulatory friction 19.5; ease of business 20.6
+SAU,Model,Best predicted group for a UAE vendor,industrial shredders at mid price: USD 620k a year (80% range USD 64k–USD 4.9m)
+SAU,5 Whys,1. Why is the UAE share of screen imports small?,UAE holds 0.5% while CHN holds 71%
+SAU,5 Whys,2. Why does that rival win?,"it sells cheap: CHN median USD 12.3/kg against a market median of USD 19.9/kg, and the budget tier is 54% of value"
+SAU,Positioning,Value by price tier (screens),Budget 54% of value (+612% change); Mid 31% of value (+51% change); Premium 15% of value (-71% change)
+QAT,SWOT,Strength,Distance from the UAE 336 km; GCC customs union and Arab League ties
+QAT,SWOT,Weakness,UAE supplies only 0.5% of imports across the five groups; China supplies 34%
+QAT,SWOT,Opportunity,"Fastest-growing group: projector screens at 12% a year; least concentrated: industrial shredders (HHI 0.10, 39 supplier countries)"
+QAT,SWOT,Threat,"Most concentrated: projectors, where CHN holds 56%; total imports change 0.3% a year"
+QAT,Porter (screens),Rivalry,13 supplier countries; score 1.2/5
+QAT,Porter (screens),Dominant rival,USA holds 43%; score 2.7/5
+QAT,Porter (screens),Buyer power,unit-value spread 1.13 (p75-p25 over median); score 1.9/5
+QAT,Porter (screens),Cheap substitutes,"budget tier 33% of value, changed 434% early vs late years; score 2.3/5"
+QAT,Porter (screens),New entrants,25% of recent suppliers are new; score 2.2/5
+QAT,CAGE (from UAE),Cultural,Arab League member: same language
+QAT,CAGE (from UAE),Administrative,GCC customs union: yes; MANATEX trade agreements 60/60
+QAT,CAGE (from UAE),Geographic,336 km
+QAT,CAGE (from UAE),Economic,"GDP per person USD 80,196; income gap to UAE 0.48 log points"
+QAT,PESTEL,Political / economic,MANATEX political-economic 100/100; inflation score 16.8
+QAT,PESTEL,Social,MANATEX cultural index 8/40
+QAT,PESTEL,Technological,World Bank logistics index 3.5
+QAT,PESTEL,Legal,MANATEX regulatory friction 24.1; ease of business 17.1
+QAT,Model,Best predicted group for a UAE vendor,industrial shredders at budget price: USD 250k a year (80% range USD 26k–USD 2.0m)
+QAT,5 Whys,1. Why is the UAE share of screen imports small?,UAE holds 0.0% while USA holds 43%
+QAT,5 Whys,2. Why does that rival win?,"it sells quality: USA median USD 40.5/kg against a market median of USD 32.8/kg, and the premium tier is 53% of value"
+QAT,Positioning,Value by price tier (screens),Budget 33% of value (+434% change); Mid 14% of value (-96% change); Premium 53% of value (+8.2% change)
+KEN,SWOT,Strength,"Distance from the UAE 3,149 km; no customs union, but UAE already supplies 1.0% of these imports"
+KEN,SWOT,Weakness,UAE supplies only 1.0% of imports across the five groups; China supplies 40%
+KEN,SWOT,Opportunity,"Least-declining group: industrial shredders at -1.1% a year; least concentrated: office machines (HHI 0.16, 57 supplier countries)"
+KEN,SWOT,Threat,"Most concentrated: projector screens, where CHN holds 81%; total imports change -14% a year"
+KEN,Porter (screens),Rivalry,22 supplier countries; score 1.7/5
+KEN,Porter (screens),Dominant rival,CHN holds 81%; score 5.0/5
+KEN,Porter (screens),Buyer power,unit-value spread 1.56 (p75-p25 over median); score 2.6/5
+KEN,Porter (screens),Cheap substitutes,"budget tier 88% of value, changed -77% early vs late years; score 5.0/5"
+KEN,Porter (screens),New entrants,50% of recent suppliers are new; score 4.2/5
+KEN,CAGE (from UAE),Cultural,different language and business culture
+KEN,CAGE (from UAE),Administrative,GCC customs union: no; MANATEX trade agreements 0/60
+KEN,CAGE (from UAE),Geographic,"3,149 km"
+KEN,CAGE (from UAE),Economic,"GDP per person USD 1,943; income gap to UAE 3.24 log points"
+KEN,PESTEL,Political / economic,MANATEX political-economic 60/100; inflation score 13.1
+KEN,PESTEL,Social,MANATEX cultural index 8/40
+KEN,PESTEL,Technological,World Bank logistics index 2.81
+KEN,PESTEL,Legal,MANATEX regulatory friction 20.6; ease of business 21.9
+KEN,Model,Best predicted group for a UAE vendor,displays & signage at mid price: USD 19k a year (80% range USD 2k–USD 150k)
+KEN,5 Whys,1. Why is the UAE share of screen imports small?,UAE holds 0.7% while CHN holds 81%
+KEN,5 Whys,2. Why does that rival win?,"it sells cheap: CHN median USD 4.0/kg against a market median of USD 13.0/kg, and the budget tier is 88% of value"
+KEN,Positioning,Value by price tier (screens),Budget 88% of value (-77% change); Mid 6.9% of value (-60% change); Premium 5.3% of value (+192% change)
+TZA,SWOT,Strength,"Distance from the UAE 3,998 km; no customs union, but UAE already supplies 3.1% of these imports"
+TZA,SWOT,Weakness,UAE supplies only 3.1% of imports across the five groups; China supplies 51%
+TZA,SWOT,Opportunity,"Fastest-growing group: displays & signage at 16% a year; least concentrated: projectors (HHI 0.18, 30 supplier countries)"
+TZA,SWOT,Threat,"Most concentrated: projector screens, where CHN holds 63%; total imports change 14% a year"
+TZA,Porter (screens),Rivalry,19 supplier countries; score 1.5/5
+TZA,Porter (screens),Dominant rival,CHN holds 63%; score 4.0/5
+TZA,Porter (screens),Buyer power,unit-value spread 2.75 (p75-p25 over median); score 4.6/5
+TZA,Porter (screens),Cheap substitutes,"budget tier 87% of value, changed -0.6% early vs late years; score 5.0/5"
+TZA,Porter (screens),New entrants,53% of recent suppliers are new; score 4.4/5
+TZA,CAGE (from UAE),Cultural,different language and business culture
+TZA,CAGE (from UAE),Administrative,GCC customs union: no; MANATEX trade agreements 0/60
+TZA,CAGE (from UAE),Geographic,"3,998 km"
+TZA,CAGE (from UAE),Economic,"GDP per person USD 1,224; income gap to UAE 3.71 log points"
+TZA,PESTEL,Political / economic,MANATEX political-economic 60/100; inflation score 15.6
+TZA,PESTEL,Social,MANATEX cultural index 8/40
+TZA,PESTEL,Technological,World Bank logistics index n/a
+TZA,PESTEL,Legal,MANATEX regulatory friction 17.8; ease of business 2.1
+TZA,Model,Best predicted group for a UAE vendor,displays & signage at mid price: USD 15k a year (80% range USD 2k–USD 118k)
+TZA,5 Whys,1. Why is the UAE share of screen imports small?,UAE holds 6.9% while CHN holds 63%
+TZA,5 Whys,2. Why does that rival win?,"it sells cheap: CHN median USD 1.9/kg against a market median of USD 4.0/kg, and the budget tier is 87% of value"
+TZA,Positioning,Value by price tier (screens),Budget 87% of value (-0.6% change); Mid 3.9% of value (n/a change); Premium 9.3% of value (+1001% change)
+SAU,5 Whys,3. Why can a Dubai vendor not simply copy that?,supplier economy size is the strongest predictor of sales (permutation importance 0.82); scale belongs to large exporters
+SAU,5 Whys,4. What does the model credit a UAE vendor with?,a positive UAE effect after size and distance (ridge coefficient +0.35) and a distance penalty (-0.24): proximity and hub service
+SAU,5 Whys,5. Root cause and fix,"competing on price with direct Chinese supply has no edge; compete on speed, stock and service where the mid or premium tier holds value"
+QAT,5 Whys,3. Why can a Dubai vendor not simply copy that?,supplier economy size is the strongest predictor of sales (permutation importance 0.82); scale belongs to large exporters
+QAT,5 Whys,4. What does the model credit a UAE vendor with?,a positive UAE effect after size and distance (ridge coefficient +0.35) and a distance penalty (-0.24): proximity and hub service
+QAT,5 Whys,5. Root cause and fix,"competing on price with direct Chinese supply has no edge; compete on speed, stock and service where the mid or premium tier holds value"
+KEN,5 Whys,3. Why can a Dubai vendor not simply copy that?,supplier economy size is the strongest predictor of sales (permutation importance 0.82); scale belongs to large exporters
+KEN,5 Whys,4. What does the model credit a UAE vendor with?,a positive UAE effect after size and distance (ridge coefficient +0.35) and a distance penalty (-0.24): proximity and hub service
+KEN,5 Whys,5. Root cause and fix,"competing on price with direct Chinese supply has no edge; compete on speed, stock and service where the mid or premium tier holds value"
+TZA,5 Whys,3. Why can a Dubai vendor not simply copy that?,supplier economy size is the strongest predictor of sales (permutation importance 0.82); scale belongs to large exporters
+TZA,5 Whys,4. What does the model credit a UAE vendor with?,a positive UAE effect after size and distance (ridge coefficient +0.35) and a distance penalty (-0.24): proximity and hub service
+TZA,5 Whys,5. Root cause and fix,"competing on price with direct Chinese supply has no edge; compete on speed, stock and service where the mid or premium tier holds value"

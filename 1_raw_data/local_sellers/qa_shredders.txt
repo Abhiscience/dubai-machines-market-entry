@@ -1,0 +1,12 @@
+p14795750|Jazp|2949|HP|Hp Pro Shredder Auto 200Mc Pepper Cutter
+p14795753|Jazp|4250|HP|Hp Pro Shredder Auto 400Cc Papper Cutter
+p14795756|Jazp|1639|HP|Hp Pro Shredder 12Mc Papper Cutter
+p14795757|Jazp|2199|HP|Hp Pro Shredder 24Cc Papper Cutter
+p14795771|Jazp|759|Fellowes|None Paper Shredder Cross Cutter Machine LX 65 F
+p14795772|Jazp|715|Atlas|Atlas Paper Shredder Machine CC1541
+p14795751|Jazp|2499|HP|Hp Pro Shredder Auto 200Cc Papper Cutter
+p14795754|Jazp|2399|HP|Hp Pro Shredder 16Mc Papper Cutter
+p14795755|Jazp|1529|HP|Hp Pro Shredder 18Cc Papper Cutter
+p14795759|Jazp|1249|HP|Hp Pro Shredder 10Mc Papper Cutter
+p14795767|Jazp|1150|HP|Hp Oneshred 10Mc Papper Shredder
+p14795768|Jazp|1349|HP|Hp One Shred 18Cc Cross Cut Paper Shredder
