@@ -1,5 +1,11 @@
 # Dubai Machines: GCC market entry analysis
 
+## ▶ Play it live (no download needed)
+
+- **[Market entry simulator](https://abhiscience.github.io/dubai-machines-market-entry/6_presentation_and_simulator/Entry_Simulator.html)**: change the settings and watch the entry verdict update
+- **[The FDI Summit](https://abhiscience.github.io/dubai-machines-market-entry/fdi-summit/)**: interactive presentation and simulation on foreign direct investment
+
+
 MBA international business consultancy project (Curtin University Dubai, Alpha Advisory team, 2026) for Dubai Machines, a Dubai-based office and industrial equipment supplier assessing entry into Saudi Arabia and Qatar.
 
 **Team:** Abhinav Sharma (Engagement Manager), Dhruv Verma, Joel John, Dip Valji Kerai, Disha Sarkar.
